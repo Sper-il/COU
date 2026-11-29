@@ -1,6 +1,16 @@
 # === 8. Đánh giá một mô hình đã huấn luyện trên tập kiểm thử 2016 ===
 
-from src.evaluation.metrics import compute_persistence_baseline, compute_persistence_horizons, compute_seasonal_naive, compute_seasonal_naive_horizons, inverse_transform_target
+import sys
+from pathlib import Path
+
+# Bảo vệ khi chạy ô này độc lập (không chạy ô 05 trước)
+_REPO_ROOT = Path.cwd()
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from src.evaluation.metrics import (compute_persistence_baseline, compute_persistence_horizons,
+                                    compute_seasonal_naive, compute_seasonal_naive_horizons,
+                                    inverse_transform_target)
 
 
 def evaluate_model(model, loader, scaler=None):
@@ -57,6 +67,6 @@ def print_scoreboard(m, title=""):
         beat = m["mae"] < m[key]
         print(f"  {label:<16}{m[key]:8.4f} °C  -> "
               f"{'DAT (da vuot)' if beat else 'KHONG DAT'}")
-    print(f"  MAE theo tam: " + " | ".join(
+    print("  MAE theo tam: " + " | ".join(
         f"@{h} = {m[f'mae_h{h}']:.3f}" for h in HORIZONS))
     print("=" * 66)

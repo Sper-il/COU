@@ -1,9 +1,9 @@
 # === 3. Tải dữ liệu Jena ===
 
-import subprocess
 import urllib.request
 from pathlib import Path
 
+# Đường dẫn PHẢI khớp với `data_path` trong configs/data_config.yaml
 DATA_DIR = Path("data/raw/jena_climate_2009_2016.csv")
 CSV_PATH = DATA_DIR / "jena_climate_2009_2016.csv"
 
@@ -19,3 +19,13 @@ else:
 
 assert CSV_PATH.exists(), f"Không tìm thấy {CSV_PATH}"
 print("Dung lượng:", CSV_PATH.stat().st_size // (1024 * 1024), "MB")
+
+# Kiểm tra khớp với cấu hình để tránh lỗi "No such file" ở ô sau
+import yaml  # noqa: E402
+
+_cfg = yaml.safe_load(Path("configs/data_config.yaml").read_text(encoding="utf-8"))
+_expected = Path(_cfg["data_path"])
+assert _expected.resolve() == CSV_PATH.resolve(), (
+    f"Đường dẫn không khớp cấu hình: {_expected} != {CSV_PATH}"
+)
+print("✓ Đường dẫn khớp configs/data_config.yaml")

@@ -1,5 +1,13 @@
 # === 6. Đường cơ sở: persistence và seasonal-naive (mốc sàn để mô hình vượt) ===
 
+import sys
+from pathlib import Path
+
+# Bảo vệ khi chạy ô này độc lập (không chạy ô 05 trước)
+_REPO_ROOT = Path.cwd()
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from src.evaluation.metrics import compute_persistence_baseline, compute_seasonal_naive, inverse_transform_target
 
 

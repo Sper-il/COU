@@ -3,6 +3,7 @@
 import json
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -14,6 +15,12 @@ import yaml
 
 # Thư mục lưu kết quả (bản clone mới chưa có)
 Path("results").mkdir(exist_ok=True)
+
+# Thu muc goc repo phai nam tren sys.path de `import src.*` hoat dong
+# ( tren Colab, notebook chay tu /content chu khong phai /content/COU ).
+REPO_ROOT = Path.cwd()
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 # `display` có sẵn trong Colab/Jupyter; thêm bản dự phòng cho môi trường khác.
 try:
