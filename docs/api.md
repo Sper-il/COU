@@ -113,26 +113,31 @@ build_report(run_dir: str) -> str
 notebooks/
 ├── colab_train.ipynb      # notebook Colab: sweep 15 epoch → train 30 epoch → đánh giá
 ├── build_colab_notebook.py  # script sinh notebook từ các ô trong _nbcells/
-└── _nbcells/              # nguồn từng ô (md = markdown, py = code) + ORDER.txt
+├── _nbcells/              # nguồn từng ô (md = markdown, py = code) + ORDER.txt
+├── _verify_nb.py          # chạy thử 21 ô trên tập con (kiểm tra runtime)
+├── _lint_nb.py            # kiểm tra tĩnh: biến dùng trước khi định nghĩa, đường dẫn
+└── _sync_cell_numbers.py  # đồng bộ số thứ tự ô trong tiêu đề comment
 ```
 
-Các ô chính của notebook (21 ô, chạy theo thứ tự từ trên xuống):
+Các ô chính của notebook (22 ô, chạy theo thứ tự từ trên xuống):
 
 | # | Nội dung | Kết quả |
 |---|----------|---------|
-| 1 | Cài thư viện (không cài lại `torch` để giữ CUDA) | In GPU đang dùng |
-| 2 | Clone repo `Sper-il/COU` | Mã nguồn trong `/content/COU` |
-| 3 | Tải dữ liệu Jena | `data/raw/.../jena_climate_2009_2016.csv` |
-| 4 | Cấu hình chung: thiết bị, ngưỡng nghiệm thu, mốc EDA | `DEVICE`, `THRESHOLDS` |
-| 5 | Kiểm tra chia tập + shape lô | `(64,144,15) → (64,144)` |
-| 6 | Đường cơ sở persistence và seasonal-naive | Mốc sàn cần vượt |
-| 7 | Hàm `train_loop` (teacher forcing về 0, cắt chuẩn, dừng sớm) | `history` chi tiết từng epoch |
-| 8 | `evaluate_model` + `print_scoreboard` | Chỉ số °C gốc kèm đạt/không đạt |
-| 9 | `plot_training_curves` — 6 biểu đồ theo dõi train | Loss, MAE, teacher forcing, lr, thời gian, overfit |
-| 10 | `plot_config_comparison` + `plot_learning_curves_grid` | Bảng xếp hạng cấu hình |
-| 11–13 | **Sweep 9 cấu hình × 15 epoch** trên tập kiểm định 2015 | `results/sweep_results.csv` |
-| 14 | Phân tích sweep, chọn cấu hình tốt nhất | `BEST_NAME` |
-| 15 | **Train 30 epoch** với cấu hình tốt nhất | `final_model` |
+| 1 | Cài thư viện (không cài lại `torch` để giữ CUDA) | — |
+| 2 | Kiểm tra torch / CUDA | Tên GPU và dung lượng |
+| 3 | Clone repo `Sper-il/COU` | Mã nguồn trong `/content/COU`, thêm `sys.path` |
+| 4 | Tải dữ liệu Jena (3 nguồn dự phòng) | `data/raw/.../jena_climate_2009_2016.csv` |
+| 5 | Cấu hình chung: thiết bị, ngưỡng nghiệm thu, mốc EDA | `DEVICE`, `THRESHOLDS` |
+| 6 | Kiểm tra chia tập + shape lô | `(64,144,15) → (64,144)` |
+| 7 | Đường cơ sở persistence và seasonal-naive | Mốc sàn cần vượt |
+| 8 | Hàm `train_loop` (teacher forcing về 0, cắt chuẩn, dừng sớm) | `history` chi tiết từng epoch |
+| 9 | `evaluate_model` + `print_scoreboard` | Chỉ số °C gốc kèm đạt/không đạt |
+| 10 | `plot_training_curves` — 6 biểu đồ theo dõi train | Loss, MAE, teacher forcing, lr, thời gian, overfit |
+| 11 | `plot_config_comparison` + `plot_learning_curves_grid` | Bảng xếp hạng cấu hình |
+| 12 | Định nghĩa sweep: 4 nhóm siêu tham số × 4 giá trị | `SWEEP`, `SWEEP_GROUPS` |
+| 13 | **Sweep 16 cấu hình × 15 epoch** trên tập kiểm định 2015 | `results/sweep_results.csv` |
+| 14 | Phân tích từng nhóm + ghép cấu hình tối ưu | `OPTIMAL_SPEC`, `BEST_PER_GROUP` |
+| 15 | **Train 30 epoch** với cấu hình tối ưu | `final_model` |
 | 16 | Quan sát chi tiết + diễn giải tự động | Nhận xét quá khớp / TF về 0 / dừng sớm |
 | 17 | Đánh giá tập kiểm thử 2016 + mẫu tốt/xấu | `results/final_metrics.json` |
 | 18 | So sánh 3 kiến trúc (bảng bắt buộc của đề) | `results/compare_architectures.csv` |
@@ -140,10 +145,28 @@ Các ô chính của notebook (21 ô, chạy theo thứ tự từ trên xuống)
 | 20 | Tổng kết và đối chiếu ngưỡng nghiệm thu | Bảng kết luận |
 | 21 | Lưu kết quả lên Google Drive | `MyDrive/jena-seq2seq/` |
 
-Kiểm tra các ô chạy được (dùng tập con, 1–2 epoch) trước khi đẩy lên Colab:
+### Thiết kế sweep — 4 nhóm siêu tham số × 4 giá trị
+
+Mỗi lần chạy chỉ ghi đè **đúng một** tham số so với cấu hình gốc
+(one-factor-at-a-time), nên đọc kết quả ra biết chính xác yếu tố nào ảnh
+hưởng tới chất lượng.
+
+| Nhóm | Giá trị thử | Ý nghĩa |
+|------|--------------|---------|
+| Tốc độ học (`lr`) | 1e-4, 3e-4, 1e-3, 3e-3 | Quyết định hội tụ nhanh hay chậm |
+| Số lớp ẩn (`num_layers`) | 1, 2, 3, 4 | Độ sâu encoder/decoder |
+| `dropout` | 0.0, 0.1, 0.2, 0.3 | Chống quá khớp |
+| Teacher forcing | 0.0, 0.3, 0.5, 0.8 | Chống exposure bias (sai số tích luỹ) |
+
+Ô phân tích (ô 14) lấy giá trị tốt nhất của **mỗi** nhóm rồi **ghép** thành
+cấu hình tối ưu để huấn luyện 30 epoch.
+
+### Kiểm tra trước khi đẩy lên Colab
 
 ```bash
-python notebooks/_verify_nb.py
+python notebooks/build_colab_notebook.py   # sinh lại notebook từ _nbcells/
+python notebooks/_lint_nb.py               # kiểm tra tĩnh (biến, đường dẫn)
+python notebooks/_verify_nb.py             # chạy thử 21 ô trên tập con
 ```
 
 Quy tắc khi chọn cấu hình: **chỉ chọn trên tập kiểm định 2015**, tập kiểm thử 2016

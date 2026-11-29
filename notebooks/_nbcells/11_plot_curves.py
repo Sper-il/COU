@@ -1,4 +1,4 @@
-# === 10. Bộ công cụ vẽ để quan sát quá trình huấn luyện ===
+# === 11. Bộ công cụ vẽ để quan sát quá trình huấn luyện ===
 
 
 def plot_training_curves(history, title="Quan sát quá trình huấn luyện", save=None):

@@ -1,4 +1,4 @@
-# === 7. Hàm huấn luyện có đầy đủ công cụ quan sát ===
+# === 9. Hàm huấn luyện có đầy đủ công cụ quan sát ===
 
 import torch.nn as nn
 

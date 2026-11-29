@@ -1,12 +1,15 @@
-# === 20. Tổng kết và kiểm tra nghiệm thu ===
+# === 21. Tổng kết và kiểm tra nghiệm thu ===
 
 print("=" * 74)
 print("TỔNG KẾT KẾT QUẢ")
 print("=" * 74)
 
-print("\n[1] Cấu hình tốt nhất (sweep trên tập kiểm định 2015):")
-print(f"    {BEST_NAME} | val MAE = {BEST_ROW['val_mae']:.4f} °C | "
-      f"epoch tốt nhất {BEST_ROW['best_epoch']}")
+print("\n[1] Cấu hình tối ưu (ghép giá trị tốt nhất của 4 nhóm siêu tham số,")
+print("    chọn trên tập kiểm định 2015):")
+for group, value in BEST_PER_GROUP.items():
+    print(f"    {GROUP_LABELS[group]:<28} = {value}")
+print(f"    Cấu hình tốt nhất trong sweep: {BEST_NAME} "
+      f"| val MAE = {BEST_ROW['val_mae']:.4f} °C")
 
 print("\n[2] Kết quả kiểm thử 2016 của lần chạy chính:")
 for k, label, thr in (("mae", "MAE toàn tầm", THRESHOLDS["mae"]),

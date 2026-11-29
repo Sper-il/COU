@@ -1,4 +1,4 @@
-# === 13. Chạy sweep: huấn luyện 15 epoch cho từng cấu hình ===
+# === 14. Chạy sweep: huấn luyện 15 epoch cho từng cấu hình ===
 
 SWEEP_RESULTS = []
 SWEEP_HISTORIES = {}
@@ -7,12 +7,15 @@ for spec in SWEEP:
     name = spec["name"]
     arch = spec["arch"]
     cfg = dict(DEFAULT_CFG)
-    cfg.update({k: v for k, v in spec.items() if k not in ("name", "arch")})
+    cfg["scheduler"] = dict(DEFAULT_CFG["scheduler"])
+    cfg.update({k: v for k, v in spec.items()
+                if k not in ("name", "arch", "group", "value")})
     kwargs = make_kwargs(arch, cfg)
 
     print("=" * 70)
     print(f"CẤU HÌNH: {name}  (arch={arch})  |  lr={cfg['lr']}  "
-          f"tf={cfg['teacher_forcing']}→{cfg['teacher_forcing_min']}")
+          f"tf={cfg['teacher_forcing']}→{cfg['teacher_forcing_min']}  "
+          f"layers={cfg.get('num_layers')}  dropout={cfg.get('dropout')}")
     print("=" * 70)
 
     set_seed(cfg["seed"])
@@ -30,6 +33,8 @@ for spec in SWEEP:
     row = {
         "name": name,
         "arch": arch,
+        "group": spec.get("group", ""),
+        "value": spec.get("value", ""),
         "val_mae": m_val["mae"],
         "val_rmse": m_val["rmse"],
         "val_mae_h24": m_val["mae_h24"],
@@ -49,7 +54,8 @@ SWEEP_DF = pd.DataFrame(SWEEP_RESULTS).sort_values("val_mae").reset_index(drop=T
 print("\n" + "=" * 70)
 print("BẢNG XẾP HẠNG THEO VAL MAE (thu nhỏ)")
 print("=" * 70)
-display(SWEEP_DF[["name", "arch", "val_mae", "val_rmse", "val_mae_h24",
-                  "val_mae_h144", "best_epoch", "params", "train_time_s"]])
+display(SWEEP_DF[["name", "arch", "group", "value", "val_mae", "val_rmse",
+                  "val_mae_h24", "val_mae_h144", "best_epoch", "params",
+                  "train_time_s"]])
 SWEEP_DF.to_csv("results/sweep_results.csv", index=False, encoding="utf-8")
 print("Đã lưu results/sweep_results.csv")

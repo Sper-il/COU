@@ -1,4 +1,4 @@
-# === 19. Đo độ trễ suy luận (ngưỡng ≤ 100 ms/mẫu) ===
+# === 20. Đo độ trễ suy luận (ngưỡng ≤ 100 ms/mẫu) ===
 
 def measure_latency(model, sample_x, repeats=30):
     """Đo trung bình thời gian suy luận 1 mẫu/ngày (ms)."""

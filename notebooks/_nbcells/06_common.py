@@ -1,4 +1,4 @@
-# === 4. Cấu hình chung cho cả chế độ sweep và chế độ train chính ===
+# === 6. Cấu hình chung cho cả chế độ sweep và chế độ train chính ===
 
 import json
 import os
@@ -18,9 +18,18 @@ Path("results").mkdir(exist_ok=True)
 
 # Thu muc goc repo phai nam tren sys.path de `import src.*` hoat dong
 # ( tren Colab, notebook chay tu /content chu khong phai /content/COU ).
-REPO_ROOT = Path.cwd()
+def _find_repo_root() -> Path:
+    """Dò thư mục gốc repo (thư mục chứa `src/` và `configs/`)."""
+    for cand in [Path.cwd(), *Path.cwd().parents]:
+        if (cand / "src").is_dir() and (cand / "configs").is_dir():
+            return cand
+    return Path.cwd()
+
+
+REPO_ROOT = _find_repo_root()
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+print("Thư mục gốc repo:", REPO_ROOT)
 
 # `display` có sẵn trong Colab/Jupyter; thêm bản dự phòng cho môi trường khác.
 try:
@@ -65,7 +74,9 @@ def load_data(data_config="configs/data_config.yaml"):
     """Dựng 3 DataLoader train/val/test theo cấu hình trong repo."""
     cfg = load_config(data_config)
     cfg["batch_size"] = 64
-    cfg["num_workers"] = 2
+    # num_workers=0: trên Colab, tiến trình worker đôi khi treo vì giới hạn
+    # /dev/shm. Tập chỉ ~26 nghìn mẫu nên nút thắt là GPU, không phải loader.
+    cfg["num_workers"] = 0
     cfg["seed"] = SEED
     return build_dataloaders(cfg)
 

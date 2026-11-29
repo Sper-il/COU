@@ -1,4 +1,4 @@
-# === 11. So sánh nhiều cấu hình: biểu đồ + bảng xếp hạng ===
+# === 12. So sánh nhiều cấu hình: biểu đồ + bảng xếp hạng ===
 
 
 def _col(df, *names):

@@ -1,4 +1,4 @@
-# === 18. So sánh 3 kiến trúc trên cùng tập kiểm thử (bảng bắt buộc của đề) ===
+# === 19. So sánh 3 kiến trúc trên cùng tập kiểm thử (bảng bắt buộc của đề) ===
 
 # Để so sánh công bằng, huấn luyện mỗi kiến trúc với cùng số epoch và cùng
 # cấu hình siêu tham số tốt nhất tìm được ở bước sweep.
@@ -13,7 +13,6 @@ for arch in COMPARE_ARCHS:
     cfg = make_cfg(best_spec, epochs=COMPARE_EPOCHS, early_stop=COMPARE_EPOCHS,
                    decay_epochs=10)
     kwargs = make_kwargs(arch, cfg)
-
     print("=" * 70)
     print(f"SO SÁNH: {arch} | {COMPARE_EPOCHS} epoch")
     print("=" * 70)

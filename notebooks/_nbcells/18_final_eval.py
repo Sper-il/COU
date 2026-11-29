@@ -1,7 +1,8 @@
-# === 17. Đánh giá cuối trên tập kiểm thử 2016 ===
+# === 18. Đánh giá cuối trên tập kiểm thử 2016 ===
 
 final_metrics, preds_c, targets_c = evaluate_model(final_model, LOADERS["test"], SCALER)
-print_scoreboard(final_metrics, f"KẾT QUẢ KIỂM THỬ 2016 - {BEST_NAME}")
+_FINAL_LABEL = best_spec.get("name", "toi_uu_gop")
+print_scoreboard(final_metrics, f"KẾT QUẢ KIỂM THỬ 2016 - {_FINAL_LABEL}")
 
 # Vẽ mẫu dự báo tốt nhất và xấu nhất theo MAE toàn tầm
 per_sample_mae = np.mean(np.abs(preds_c - targets_c), axis=1)
@@ -35,7 +36,7 @@ Path("results").mkdir(exist_ok=True)
 with open("results/final_metrics.json", "w", encoding="utf-8") as f:
     json.dump(final_metrics, f, ensure_ascii=False, indent=2, default=float)
 torch.save({"state_dict": final_model.state_dict(),
-            "model_name": BEST_NAME, "arch": BEST_ARCH,
+            "model_name": _FINAL_LABEL, "arch": BEST_ARCH,
             "model_config": {"arch": BEST_ARCH, "arch_kwargs": FINAL_KWARGS}},
            "results/final_model.pt")
 print("Đã lưu results/final_metrics.json và results/final_model.pt")

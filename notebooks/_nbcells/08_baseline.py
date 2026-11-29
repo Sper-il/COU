@@ -1,10 +1,14 @@
-# === 6. Đường cơ sở: persistence và seasonal-naive (mốc sàn để mô hình vượt) ===
+# === 8. Đường cơ sở: persistence và seasonal-naive (mốc sàn để mô hình vượt) ===
 
 import sys
 from pathlib import Path
 
-# Bảo vệ khi chạy ô này độc lập (không chạy ô 05 trước)
-_REPO_ROOT = Path.cwd()
+# Bảo vệ khi chạy ô này độc lập (không chạy ô 06 trước)
+_REPO_ROOT = next(
+    (c for c in [Path.cwd(), *Path.cwd().parents]
+     if (c / "src").is_dir() and (c / "configs").is_dir()),
+    Path.cwd(),
+)
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 

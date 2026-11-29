@@ -44,11 +44,12 @@
 
 ## Mô-đun đang làm: Huấn luyện trên GPU (notebook Colab)
 
-- **Mô tả** — `notebooks/colab_train.ipynb` (21 ô, sinh từ `notebooks/_nbcells/` bằng `notebooks/build_colab_notebook.py`): cài thư viện, clone repo, tải dữ liệu, kiểm tra tập, đường cơ sở, hàm huấn luyện, đánh giá, **sweep 9 cấu hình × 15 epoch**, **huấn luyện 30 epoch** với cấu hình tốt nhất, so sánh 3 kiến trúc, đo độ trễ, tổng kết, lưu Google Drive
+- **Mô tả** — `notebooks/colab_train.ipynb` (22 ô, sinh từ `notebooks/_nbcells/` bằng `notebooks/build_colab_notebook.py`): cài thư viện, kiểm tra CUDA, clone repo, tải dữ liệu (3 nguồn dự phòng), kiểm tra tập, đường cơ sở, hàm huấn luyện, đánh giá, **sweep 16 cấu hình × 15 epoch** (4 nhóm siêu tham số × 4 giá trị), **huấn luyện 30 epoch** với cấu hình tối ưu, so sánh 3 kiến trúc, đo độ trễ, tổng kết, lưu Google Drive
 - **Mục tiêu** — Tìm cấu hình tốt nhất trên tập kiểm định 2015, rồi đánh giá một lần trên tập kiểm thử 2016 và đối chiếu các ngưỡng nghiệm thu trong `docs/define.md`
-- **Quy trình** — `Quan sát sweep → chọn cấu hình → train 30 epoch → đánh giá 2016 → so sánh + độ trễ → báo cáo`
-- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ⏳ / Chạy ⏳ / Kiểm thử ⏳ / Gọn mã ⏳ / Chốt ⏳
-- **Ghi chú** — Huấn luyện trên CPU quá chậm (~19 phút/epoch) nên chuyển sang Google Colab GPU. Mọi ô được kiểm tra trước bằng `python notebooks/_verify_nb.py` (tập con, 1–2 epoch) để chắc chắn không lỗi cú pháp/thiếu biến/lỗi biểu đồ.
+- **Quy trình** — `Quan sát sweep → ghép cấu hình tối ưu → train 30 epoch → đánh giá 2016 → so sánh + độ trễ → báo cáo`
+- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ⏳ / Kiểm thử ✅ / Gọn mã ⏳ / Chốt ⏳
+- **Ghi chú** — Huấn luyện trên CPU quá chậm (~19 phút/epoch) nên chuyển sang Google Colab GPU. Mọi ô được kiểm tra trước bằng `python notebooks/_lint_nb.py` (kiểm tra tĩnh) và `python notebooks/_verify_nb.py` (chạy thử trên tập con).
+- **4 nhóm siêu tham số được quét** — `lr` (1e-4/3e-4/1e-3/3e-3), `num_layers` (1/2/3/4), `dropout` (0.0/0.1/0.2/0.3), `teacher_forcing` (0.0/0.3/0.5/0.8). Mỗi lần chạy chỉ đổi một tham số so với cấu hình gốc; ô phân tích ghép giá trị tốt nhất của từng nhóm thành cấu hình tối ưu.
 
 ## Mô-đun đang làm: Huấn luyện `src/training` (kế tiếp — phần của người tiếp theo)
 

@@ -1,4 +1,4 @@
-# === 16. Quan sát chi tiết quá trình train của lần chạy chính ===
+# === 17. Quan sát chi tiết quá trình train của lần chạy chính ===
 
 plot_training_curves(final_res["history"], title=f"Quan sát lần chạy chính - {BEST_NAME}")
 

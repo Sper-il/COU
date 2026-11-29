@@ -1,4 +1,4 @@
-# === 5. Dựng DataLoader và kiểm tra chia tập ===
+# === 7. Dựng DataLoader và kiểm tra chia tập ===
 
 t0 = time.time()
 LOADERS = load_data()
