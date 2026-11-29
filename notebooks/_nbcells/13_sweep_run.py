@@ -11,8 +11,8 @@ for spec in SWEEP:
     kwargs = make_kwargs(arch, cfg)
 
     print("=" * 70)
-    print(f"CAU HINH: {name}  (arch={arch})  |  lr={cfg['lr']}  "
-          f"tf={cfg['teacher_forcing']}->{cfg['teacher_forcing_min']}")
+    print(f"CẤU HÌNH: {name}  (arch={arch})  |  lr={cfg['lr']}  "
+          f"tf={cfg['teacher_forcing']}→{cfg['teacher_forcing_min']}")
     print("=" * 70)
 
     set_seed(cfg["seed"])
@@ -47,7 +47,7 @@ for spec in SWEEP:
 
 SWEEP_DF = pd.DataFrame(SWEEP_RESULTS).sort_values("val_mae").reset_index(drop=True)
 print("\n" + "=" * 70)
-print("BANG XEP HANG THEO VAL MAE (thu nho)")
+print("BẢNG XẾP HẠNG THEO VAL MAE (thu nhỏ)")
 print("=" * 70)
 display(SWEEP_DF[["name", "arch", "val_mae", "val_rmse", "val_mae_h24",
                   "val_mae_h144", "best_epoch", "params", "train_time_s"]])

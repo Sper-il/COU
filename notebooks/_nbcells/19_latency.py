@@ -24,7 +24,7 @@ for arch, mdl in compare_models.items():
     ms = measure_latency(mdl, sample_x)
     latency_rows.append({"arch": arch, "latency_ms": round(ms, 2),
                          "dat": ms <= 100})
-    print(f"{arch:<18} {ms:7.2f} ms/mẫu  -> {'ĐẠT' if ms <= 100 else 'KHÔNG ĐẠT'} (≤ 100)")
+    print(f"{arch:<18} {ms:7.2f} ms/mẫu  → {'ĐẠT' if ms <= 100 else 'KHÔNG ĐẠT'} (≤ 100)")
 
 latency_df = pd.DataFrame(latency_rows)
 latency_df.to_csv("results/latency.csv", index=False, encoding="utf-8")

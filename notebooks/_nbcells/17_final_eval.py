@@ -1,7 +1,7 @@
 # === 17. Đánh giá cuối trên tập kiểm thử 2016 ===
 
 final_metrics, preds_c, targets_c = evaluate_model(final_model, LOADERS["test"], SCALER)
-print_scoreboard(final_metrics, f"KET QUA KIEM THU 2016 - {BEST_NAME}")
+print_scoreboard(final_metrics, f"KẾT QUẢ KIỂM THỬ 2016 - {BEST_NAME}")
 
 # Vẽ mẫu dự báo tốt nhất và xấu nhất theo MAE toàn tầm
 per_sample_mae = np.mean(np.abs(preds_c - targets_c), axis=1)
@@ -15,15 +15,15 @@ date_worst = df_meta["dt"].iloc[int(starts[worst_i]) + 144].strftime("%Y-%m-%d %
 
 fig, axes = plt.subplots(2, 1, figsize=(14, 8))
 for ax, idx, title, d in (
-    (axes[0], best_i, "Du bao tot nhat (MAE thap nhat)", date_best),
-    (axes[1], worst_i, "Du bao xau nhat (MAE cao nhat)", date_worst),
+    (axes[0], best_i, "Dự báo tốt nhất (MAE thấp nhất)", date_best),
+    (axes[1], worst_i, "Dự báo xấu nhất (MAE cao nhất)", date_worst),
 ):
-    ax.plot(targets_c[idx], label="Thuc te", lw=1.6)
-    ax.plot(preds_c[idx], label="Du bao", lw=1.4, ls="--")
+    ax.plot(targets_c[idx], label="Thực tế", lw=1.6)
+    ax.plot(preds_c[idx], label="Dự báo", lw=1.4, ls="--")
     ax.fill_between(range(144), targets_c[idx], preds_c[idx], alpha=0.2, color="orange")
     ax.set_title(f"{title} | {d} | MAE = {per_sample_mae[idx]:.3f} °C")
-    ax.set_xlabel("buoc (10 phut)")
-    ax.set_ylabel("nhiet do (°C)")
+    ax.set_xlabel("bước (10 phút)")
+    ax.set_ylabel("nhiệt độ (°C)")
     ax.legend()
     ax.grid(alpha=0.3)
 

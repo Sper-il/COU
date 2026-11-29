@@ -22,19 +22,19 @@ def plot_config_comparison(results):
     df = df.sort_values(c_mae).reset_index(drop=True)
 
     fig, axes = plt.subplots(1, 3, figsize=(17, 5))
-    fig.suptitle("So sanh cau hinh sieu tham so (sap xep theo MAE tot nhat)", fontsize=14)
+    fig.suptitle("So sánh cấu hình siêu tham số (sắp xếp theo MAE tốt nhất)", fontsize=14)
 
     # 1. MAE / RMSE
     ax = axes[0]
     x = np.arange(len(df))
-    ax.bar(x - 0.2, df[c_mae], 0.4, label="MAE toan tang", color="steelblue")
-    ax.bar(x + 0.2, df[c_rmse], 0.4, label="RMSE toan tang", color="indianred")
-    ax.axhline(THRESHOLDS["mae"], ls="--", color="navy", label="nguong MAE 1.5")
-    ax.axhline(THRESHOLDS["rmse"], ls=":", color="darkred", label="nguong RMSE 2.0")
+    ax.bar(x - 0.2, df[c_mae], 0.4, label="MAE toàn tầm", color="steelblue")
+    ax.bar(x + 0.2, df[c_rmse], 0.4, label="RMSE toàn tầm", color="indianred")
+    ax.axhline(THRESHOLDS["mae"], ls="--", color="navy", label="ngưỡng MAE 1.5")
+    ax.axhline(THRESHOLDS["rmse"], ls=":", color="darkred", label="ngưỡng RMSE 2.0")
     ax.set_xticks(x)
     ax.set_xticklabels(df["name"], rotation=30, ha="right", fontsize=8)
     ax.set_ylabel("°C")
-    ax.set_title("MAE / RMSE theo cau hinh")
+    ax.set_title("MAE / RMSE theo cấu hình")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3, axis="y")
 
@@ -46,9 +46,9 @@ def plot_config_comparison(results):
             v = row.get(f"mae_h{h}", row.get(f"val_mae_h{h}", np.nan))
             vals.append(v)
         ax.plot(HORIZONS, vals, "o-", label=row["name"], ms=4)
-    ax.set_xlabel("buoc du bao (10 phut)")
+    ax.set_xlabel("bước dự báo (10 phút)")
     ax.set_ylabel("MAE (°C)")
-    ax.set_title("Sai so tich luy theo tam du bao")
+    ax.set_title("Sai số tích luỹ theo tầm dự báo")
     ax.legend(fontsize=7)
     ax.grid(alpha=0.3)
 
@@ -56,12 +56,12 @@ def plot_config_comparison(results):
     ax = axes[2]
     if "train_time_s" in df.columns:
         ax.barh(df["name"], df["train_time_s"], color="teal")
-        ax.set_xlabel("giay")
-        ax.set_title("Thoi gian huấn luyện (giay)")
+        ax.set_xlabel("giây")
+        ax.set_title("Thời gian huấn luyện (giây)")
     else:
         ax.barh(df["name"], df.get("params", pd.Series(range(len(df)))), color="teal")
-        ax.set_xlabel("so tham so")
-        ax.set_title("So tham so")
+        ax.set_xlabel("số tham số")
+        ax.set_title("Số tham số")
     ax.grid(alpha=0.3, axis="x")
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
@@ -76,8 +76,8 @@ def plot_learning_curves_grid(all_histories):
         h = res["history"]
         ax.plot([x["epoch"] for x in h], [x["val_loss"] for x in h], "o-", label=name, ms=3)
     ax.set_xlabel("epoch")
-    ax.set_ylabel("val loss (MSE, chuan hoa)")
-    ax.set_title("Duong val loss cua cac cau hinh")
+    ax.set_ylabel("val loss (MSE, chuẩn hóa)")
+    ax.set_title("Đường val loss của các cấu hình")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.3)
     plt.tight_layout()

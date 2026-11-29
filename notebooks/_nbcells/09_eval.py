@@ -54,19 +54,19 @@ def print_scoreboard(m, title=""):
     print(title)
     print("=" * 66)
     for key, label, thr in (
-        ("mae", "MAE toan tang", THRESHOLDS["mae"]),
-        ("rmse", "RMSE toan tang", THRESHOLDS["rmse"]),
+        ("mae", "MAE toàn tầm", THRESHOLDS["mae"]),
+        ("rmse", "RMSE toàn tầm", THRESHOLDS["rmse"]),
         ("mae_h24", "MAE@24", THRESHOLDS["mae_h24"]),
         ("mae_h144", "MAE@144", THRESHOLDS["mae_h144"]),
     ):
         val = m[key]
-        print(f"  {label:<16}{val:8.4f} °C  (<= {thr})  -> "
-              f"{'DAT' if val <= thr else 'KHONG DAT'}")
+        print(f"  {label:<16}{val:8.4f} °C  (≤ {thr})  → "
+              f"{'ĐẠT' if val <= thr else 'KHÔNG ĐẠT'}")
     for key, label in (("persistence_mae", "Persistence"),
                        ("seasonal_naive_mae", "Seasonal-naive")):
         beat = m["mae"] < m[key]
-        print(f"  {label:<16}{m[key]:8.4f} °C  -> "
-              f"{'DAT (da vuot)' if beat else 'KHONG DAT'}")
-    print("  MAE theo tam: " + " | ".join(
+        print(f"  {label:<16}{m[key]:8.4f} °C  → "
+              f"{'ĐẠT (đã vượt)' if beat else 'KHÔNG ĐẠT'}")
+    print("  MAE theo tầm: " + " | ".join(
         f"@{h} = {m[f'mae_h{h}']:.3f}" for h in HORIZONS))
     print("=" * 66)

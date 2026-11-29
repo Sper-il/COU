@@ -9,12 +9,12 @@ FINAL_CFG = make_cfg(best_spec, epochs=30, early_stop=5, decay_epochs=10)
 FINAL_KWARGS = make_kwargs(BEST_ARCH, FINAL_CFG)
 
 print("=" * 70)
-print(f"CHAY CHINH: {BEST_NAME} | arch={BEST_ARCH} | 30 epoch | {DEVICE}")
+print(f"CHẠY CHÍNH: {BEST_NAME} | arch={BEST_ARCH} | 30 epoch | {DEVICE}")
 print("=" * 70)
 for k, v in FINAL_CFG.items():
     if k != "scheduler":
         print(f"  {k} = {v}")
-print(f"  kwargs mo hinh = {FINAL_KWARGS}")
+print(f"  kwargs mô hình = {FINAL_KWARGS}")
 
 set_seed(FINAL_CFG["seed"])
 final_model = build_model(BEST_ARCH, **FINAL_KWARGS)

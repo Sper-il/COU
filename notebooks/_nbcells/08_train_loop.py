@@ -117,14 +117,14 @@ def train_loop(model, loaders, cfg, run_name="run", verbose=True, log_every_batc
             bad_epochs += 1
 
         if verbose:
-            mark = "  <-- tot nhat" if improved else ""
+            mark = "  <-- tốt nhất" if improved else ""
             print(f"  Epoch {epoch:>3}/{epochs} | train loss {tot_loss / max(n_batch, 1):.5f} "
                   f"mae {tot_mae / max(n_batch, 1):.5f} | val loss {v_loss:.5f} "
                   f"mae {v_mae:.5f} | tf {tf_ratio:.3f} | lr {lr_now:.2e} "
                   f"| {train_time:.0f}s + {val_time:.0f}s{mark}")
 
         if bad_epochs >= patience:
-            print(f"  DUNG SOM sau {epoch} epoch (val loss khong cai thien {patience} lan)")
+            print(f"  DỪNG SỚM sau {epoch} epoch (val loss không cải thiện {patience} lần)")
             break
 
     if best_state is not None:

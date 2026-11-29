@@ -47,7 +47,6 @@ def make_kwargs(arch, cfg):
             kwargs[key] = cfg[key]
     return kwargs
 
-
 # Nhóm 1: quanh cấu hình gốc (baseline LSTM + Attention + Transformer)
 # Nhóm 2: biến thiên tốc độ học
 # Nhóm 3: biến thiên kiến trúc / kích thước ẩn
@@ -63,5 +62,5 @@ SWEEP = [
     {"name": "attn_tf_decay10", "arch": "lstm_attention", "teacher_forcing_decay_epochs": 10},
 ]
 
-print(f"Sweep {len(SWEEP)} cau hinh x {DEFAULT_CFG['epochs']} epoch tren {DEVICE}")
+print(f"Sweep {len(SWEEP)} cấu hình x {DEFAULT_CFG['epochs']} epoch trên {DEVICE}")
 print("Lưu ý: chạy sweep trên tập kiểm định để chọn cấu hình, tập kiểm thử 2016 giữ lại để đánh giá một lần cuối.")

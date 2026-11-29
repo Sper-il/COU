@@ -15,7 +15,7 @@ for arch in COMPARE_ARCHS:
     kwargs = make_kwargs(arch, cfg)
 
     print("=" * 70)
-    print(f"SO SANH: {arch} | {COMPARE_EPOCHS} epoch")
+    print(f"SO SÁNH: {arch} | {COMPARE_EPOCHS} epoch")
     print("=" * 70)
     set_seed(cfg["seed"])
     m = build_model(arch, **kwargs)
@@ -36,7 +36,7 @@ for arch in COMPARE_ARCHS:
 
 COMPARE_DF = pd.DataFrame(compare_results)
 print("\n" + "=" * 70)
-print("BANG SO SANH 3 KIEN TRUC (tap kiem thu 2016, tam 144)")
+print("BẢNG SO SÁNH 3 KIẾN TRÚC (tập kiểm thử 2016, tầm 144)")
 print("=" * 70)
 display(COMPARE_DF.round(4))
 COMPARE_DF.to_csv("results/compare_architectures.csv", index=False, encoding="utf-8")
@@ -48,20 +48,20 @@ ax = axes[0]
 x = np.arange(len(COMPARE_DF))
 ax.bar(x - 0.2, COMPARE_DF["mae"], 0.4, label="MAE", color="steelblue")
 ax.bar(x + 0.2, COMPARE_DF["rmse"], 0.4, label="RMSE", color="indianred")
-ax.axhline(THRESHOLDS["mae"], ls="--", color="navy", label="nguong MAE 1.5")
+ax.axhline(THRESHOLDS["mae"], ls="--", color="navy", label="ngưỡng MAE 1.5")
 ax.set_xticks(x)
 ax.set_xticklabels(COMPARE_DF["arch"], rotation=20, ha="right")
 ax.set_ylabel("°C")
-ax.set_title("MAE / RMSE theo kien truc")
+ax.set_title("MAE / RMSE theo kiến trúc")
 ax.legend()
 ax.grid(alpha=0.3, axis="y")
 
 ax = axes[1]
 for _, r in COMPARE_DF.iterrows():
     ax.plot(HORIZONS, [r[f"mae_h{h}"] for h in HORIZONS], "o-", label=r["arch"], ms=5)
-ax.set_xlabel("buoc du bao (10 phut)")
+ax.set_xlabel("bước dự báo (10 phút)")
 ax.set_ylabel("MAE (°C)")
-ax.set_title("Sai so theo tam du bao")
+ax.set_title("Sai số theo tầm dự báo")
 ax.legend()
 ax.grid(alpha=0.3)
 plt.tight_layout()
