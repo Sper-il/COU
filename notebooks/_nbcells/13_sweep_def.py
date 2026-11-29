@@ -38,6 +38,11 @@ ARCH_KWARGS = {
 # Các khoá có thể ghi đè trong cấu hình sweep (dùng cho make_kwargs)
 ARCH_KEYS = ("hidden_dim", "num_layers", "dropout", "d_model", "nhead")
 
+# Kiểu dữ liệu bắt buộc cho từng tham số mô hình (nn.LSTM / nn.Transformer
+# yêu cầu đúng kiểu, không chấp nhận np.float64)
+INT_CAST_KEYS = ("hidden_dim", "num_layers", "d_model", "nhead")
+FLOAT_CAST_KEYS = ("dropout",)
+
 # Kiến trúc dùng làm nền cho toàn bộ sweep
 BASE_ARCH = "lstm_s2s"
 
@@ -55,11 +60,20 @@ def make_cfg(spec, epochs, early_stop=None, decay_epochs=10):
 
 
 def make_kwargs(arch, cfg):
-    """Tham số khởi tạo mô hình theo kiến trúc và các override trong cfg."""
+    """Tham số khởi tạo mô hình theo kiến trúc và các override trong cfg.
+
+    Ép kiểu cho các tham số nguyên: giá trị đọc từ pandas DataFrame ra
+    `np.float64` (ví dụ `num_layers = 2.0`), mà `nn.LSTM` yêu cầu `int`.
+    """
     kwargs = dict(ARCH_KWARGS[arch])
     for key in ARCH_KEYS:
         if key in cfg:
-            kwargs[key] = cfg[key]
+            value = cfg[key]
+            if key in INT_CAST_KEYS:
+                value = int(value)
+            elif key in FLOAT_CAST_KEYS:
+                value = float(value)
+            kwargs[key] = value
     return kwargs
 
 

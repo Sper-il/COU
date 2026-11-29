@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
@@ -59,9 +61,11 @@ def main() -> None:
     ns["LOADERS"] = small
     print("[OK] đã thay bằng tập con (2 lô/bộ) để verify")
 
-    # --- 3. Rút gọn sweep: 2 cấu hình (2 nhóm), 1 epoch ---
+    # --- 3. Rút gọn sweep: 3 cấu hình (3 nhóm, gồm num_layers để bắt lỗi kiểu), 1 epoch ---
     ns["SWEEP"] = [
         {"name": "lr_0.001", "arch": "lstm_s2s", "group": "lr", "value": 1e-3, "lr": 1e-3},
+        {"name": "num_layers_2", "arch": "lstm_s2s", "group": "num_layers",
+         "value": 2, "num_layers": 2},
         {"name": "dropout_0.1", "arch": "lstm_s2s", "group": "dropout",
          "value": 0.1, "dropout": 0.1},
     ]
@@ -74,6 +78,30 @@ def main() -> None:
     i = find_cell(code, r"plot_config_comparison\(SWEEP_RESULTS\)")
     exec(compile(code[i], f"cell{i}", "exec"), ns)
     print("[OK] ô sweep + phân tích")
+
+    # Kiểm tra kiểu dữ liệu: nn.LSTM yêu cầu `num_layers` là int, không phải
+    # np.float64 (lỗi thật đã gặp khi chạy trên Colab).
+    for group, value in ns["BEST_PER_GROUP"].items():
+        if group == "num_layers":
+            assert isinstance(value, (int, np.integer)), (
+                f"num_layers phải là int, đang là {type(value).__name__}")
+    for key in ns["INT_CAST_KEYS"]:
+        assert isinstance(ns["ARCH_KWARGS"]["lstm_s2s"].get(key, 1), (int, np.integer)), (
+            f"{key} trong ARCH_KWARGS phải là int")
+
+    # Mô phỏng đúng lỗi gặp trên Colab: giá trị đọc từ pandas DataFrame ra
+    # np.float64, truyền vào make_kwargs phải được ép về int.
+    _bad_cfg = dict(ns["DEFAULT_CFG"])
+    _bad_cfg["num_layers"] = np.float64(2.0)
+    _bad_cfg["dropout"] = np.float64(0.1)
+    _kw = ns["make_kwargs"]("lstm_s2s", _bad_cfg)
+    assert isinstance(_kw["num_layers"], int), (
+        f"make_kwargs phải ép num_layers về int, đang là {type(_kw['num_layers']).__name__}")
+    assert isinstance(_kw["dropout"], float), (
+        f"make_kwargs phải ép dropout về float, đang là {type(_kw['dropout']).__name__}")
+    # và phải dựng được mô hình thật (nơi lỗi TypeError từng xảy ra)
+    _m = ns["build_model"]("lstm_s2s", **_kw)
+    print("[OK] kiểu dữ liệu tham số đúng (num_layers=int kể cả khi là np.float64)")
 
     # 5. ô train chính: chạy 2 epoch thay vì 30
     i = find_cell(code, r"^FINAL_CFG = make_cfg")

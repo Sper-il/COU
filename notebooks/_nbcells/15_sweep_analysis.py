@@ -21,6 +21,15 @@ print("\n" + "=" * 70)
 print("PHÂN TÍCH TỪNG NHÓM SIÊU THAM SỐ")
 print("=" * 70)
 
+# Kiểu đúng cho từng nhóm: đọc từ pandas DataFrame nên `num_layers` ra
+# np.float64 — mà nn.LSTM yêu cầu int. Ép kiểu ngay tại đây.
+GROUP_CAST = {
+    "lr": float,
+    "num_layers": int,
+    "dropout": float,
+    "teacher_forcing": float,
+}
+
 # Lưu giá trị tốt nhất của mỗi nhóm để ghép cấu hình tối ưu
 BEST_PER_GROUP = {}
 for group, values in SWEEP_GROUPS.items():
@@ -30,7 +39,8 @@ for group, values in SWEEP_GROUPS.items():
     best = sub.loc[sub["val_mae"].idxmin()]
     worst = sub.loc[sub["val_mae"].idxmax()]
     spread = worst["val_mae"] - best["val_mae"]
-    BEST_PER_GROUP[group] = best["value"]
+    cast = GROUP_CAST.get(group, lambda v: v)
+    BEST_PER_GROUP[group] = cast(best["value"])
     print(f"\n{GROUP_LABELS[group]}  ({len(sub)} giá trị)")
     print(f"  tốt nhất : {best['value']}  → val MAE {best['val_mae']:.4f} °C")
     print(f"  xấu nhất : {worst['value']}  → val MAE {worst['val_mae']:.4f} °C")
