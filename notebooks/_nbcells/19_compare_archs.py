@@ -12,7 +12,7 @@ for arch in COMPARE_ARCHS:
     # trúc (hidden_dim / d_model) lấy theo mặc định của kiến trúc đó.
     cfg = make_cfg(best_spec, epochs=COMPARE_EPOCHS, early_stop=COMPARE_EPOCHS,
                    decay_epochs=10)
-    kwargs = make_kwargs(arch, cfg)
+    kwargs = cast_model_kwargs(make_kwargs(arch, cfg))
     print("=" * 70)
     print(f"SO SÁNH: {arch} | {COMPARE_EPOCHS} epoch")
     print("=" * 70)

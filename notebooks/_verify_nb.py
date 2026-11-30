@@ -109,6 +109,31 @@ def main() -> None:
     exec(compile(src, f"cell{i}", "exec"), ns)
     print("[OK] ô train chính")
 
+    # Kịch bản thực tế trên Colab: ô 13 ĐÃ chạy với phiên bản cũ (chưa ép kiểu),
+    # nên `make_kwargs` trong bộ nhớ vẫn trả về np.float64. Ô 16 phải tự ép
+    # được mà không cần chạy lại ô 13.
+    _old_make_kwargs = ns["make_kwargs"]
+
+    def _legacy_make_kwargs(arch, cfg):
+        """Bản cũ: không ép kiểu (giống ô 13 trước khi sửa)."""
+        kwargs = dict(ns["ARCH_KWARGS"][arch])
+        for key in ns["ARCH_KEYS"]:
+            if key in cfg:
+                kwargs[key] = cfg[key]
+        return kwargs
+
+    ns["make_kwargs"] = _legacy_make_kwargs
+    _legacy_kw = ns["make_kwargs"]("lstm_s2s", _bad_cfg)
+    assert isinstance(_legacy_kw["num_layers"], np.floating), (
+        "Bản legacy phải trả np.float64 để mô phỏng đúng lỗi")
+    # ô 16 phải ép được dù hàm make_kwargs trong bộ nhớ là bản cũ
+    _fixed_kw = ns["cast_model_kwargs"](_legacy_kw)
+    assert isinstance(_fixed_kw["num_layers"], int), (
+        "cast_model_kwargs phải ép num_layers về int")
+    _m2 = ns["build_model"]("lstm_s2s", **_fixed_kw)
+    ns["make_kwargs"] = _old_make_kwargs
+    print("[OK] ô train chính tự ép kiể được kể cả khi ô 13 đã chạy bản cũ")
+
     # 6. ô quan sát
     i = find_cell(code, r"plot_training_curves\(final_res")
     exec(compile(code[i], f"cell{i}", "exec"), ns)
