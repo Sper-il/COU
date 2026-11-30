@@ -12,7 +12,7 @@
 | Documentation | Cursor + Claude | 2026-11-03 | Nháp `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md`, báo cáo EDA HTML |
 | Debugging | Cursor + Claude | 2026-11-03 | Sửa lỗi encoding `cp932` khi in tiếng Việt trên Windows (ép `stdout` UTF-8 + `PYTHONIOENCODING`) |
 | Review | Cursor + Claude | 2026-11-03 | Tự review script EDA và HTML theo checklist offline (base64, không CDN, số khớp JSON) |
-| Code generation | Cursor + Claude | 2026-11-29 | Viết notebook Colab `colab_train.ipynb` (22 ô) + bộ sinh/kiểm tra `_nbcells/`, `build_colab_notebook.py`, `_lint_nb.py`, `_verify_nb.py` |
+| Code generation | Cursor + Claude | 2026-11-29 | Viết notebook Colab `colab_train.ipynb` (22 ô) + bộ sinh `_nbcells/`, `build_colab_notebook.py` |
 | Debugging | Cursor + Claude | 2026-11-29→30 | Sửa lỗi `TypeError: numpy.float64` trong `make_kwargs`/ô 16, lỗi 503 nguồn tải dữ liệu, treo `num_workers`, `sys.path` trên `/content`; tách `colab_train_resume.ipynb` |
 | Documentation | Cursor + Claude | 2026-11-30 | Cập nhật README/progress_status/CHANGELOG/AI_Usage với kết quả thật từ Colab GPU |
 
@@ -55,7 +55,7 @@
 | `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md` | Bộ docs bổ sung theo khung skill | "Bổ sung docs còn thiếu theo templates, số liệu từ eda_summary.json" |
 | `notebooks/colab_train.ipynb`, `notebooks/_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
 | `notebooks/colab_train_resume.ipynb`, `notebooks/_nbcells_resume/` | Notebook chạy tiếp từ ô 15, nạp sweep từ CSV | "Tôi đã chạy cell 14 rồi, làm 1 file notebook riêng để chạy từ cell 15 xuống, đừng chạy lại sweep" |
-| `notebooks/_lint_nb.py`, `_verify_nb.py`, `_verify_resume_nb.py` | Kiểm tra tĩnh + chạy thử tập con | "Check kĩ hết các lỗi, không được có lỗi nào khi đẩy lên Colab chạy" |
+| `notebooks/build_colab_notebook.py`, `_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
 | `results/*.csv`, `results/final_metrics.json` | Kết quả thật từ Colab GPU (đã chạy) | Do người dùng chạy notebook trên Colab GPU, AI chỉ đọc số để cập nhật docs |
 
 ## 5. Prompt Purpose (cho mỗi artifact)

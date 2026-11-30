@@ -11,10 +11,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Log verify cục bộ (file sinh ra khi chạy, không cần commit)
-notebooks/_verify_nb.log
-notebooks/_verify_resume_nb.log
-
 # Kết quả sinh ra khi chạy notebook (không nên commit)
 results/final_metrics.json
 results/final_model.pt

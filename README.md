@@ -59,7 +59,6 @@ e:/COU/
 │   ├── colab_train.ipynb              # notebook Colab đầy đủ 22 ô (gồm sweep 16 cấu hình)
 │   ├── colab_train_resume.ipynb       # notebook Colab chạy TIẾP từ ô 15, nạp sweep từ CSV
 │   ├── _nbcells/ , _nbcells_resume/   # nguồn sinh notebook (build_*_notebook.py)
-│   └── _lint_nb.py , _verify_nb.py , _verify_resume_nb.py  # kiểm tra tĩnh / chạy thử
 ├── tests/{unit,integration}
 ├── docs/{description.md,define.md,design.md,architecture.md,data-flow.md,api.md,
 │         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md}

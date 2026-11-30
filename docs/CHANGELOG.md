@@ -8,7 +8,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây (mới 
 
 - `notebooks/colab_train.ipynb` (22 ô): sweep 4 nhóm × 4 giá trị, train chính 30 epoch, so sánh 3 kiến trúc, đo latency, tổng kết, lưu Drive. Sinh từ `notebooks/_nbcells/` qua `build_colab_notebook.py`.
 - `notebooks/colab_train_resume.ipynb` (22 ô): chạy tiếp từ ô 15, ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep; ô 21 tự nạp `final_metrics` / `COMPARE_DF` / `latency_df` từ file nếu thiếu biến. Sinh từ `notebooks/_nbcells_resume/` qua `build_resume_notebook.py`.
-- Công cụ kiểm tra: `notebooks/_lint_nb.py` (tĩnh), `notebooks/_verify_nb.py` + `_verify_resume_nb.py` (chạy thử tập con), `_sync_cell_numbers.py`.
+- Công cụ kiểm tra (đã dùng trong quá trình phát triển, sau đó gọn bỏ): `_lint_nb.py` (tĩnh), `_verify_nb.py` + `_verify_resume_nb.py` (chạy thử tập con), `_sync_cell_numbers.py`.
 - Kết quả thật từ Colab GPU: `results/sweep_results.csv`, `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`.
 
 ### Sửa

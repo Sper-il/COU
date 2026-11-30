@@ -111,12 +111,12 @@ build_report(run_dir: str) -> str
 
 ```text
 notebooks/
-├── colab_train.ipynb      # notebook Colab: sweep 15 epoch → train 30 epoch → đánh giá
+├── colab_train.ipynb        # notebook Colab: sweep 15 epoch → train 30 epoch → đánh giá
+├── colab_train_resume.ipynb # notebook chạy tiếp từ ô 15, nạp sweep từ CSV
 ├── build_colab_notebook.py  # script sinh notebook từ các ô trong _nbcells/
-├── _nbcells/              # nguồn từng ô (md = markdown, py = code) + ORDER.txt
-├── _verify_nb.py          # chạy thử 21 ô trên tập con (kiểm tra runtime)
-├── _lint_nb.py            # kiểm tra tĩnh: biến dùng trước khi định nghĩa, đường dẫn
-└── _sync_cell_numbers.py  # đồng bộ số thứ tự ô trong tiêu đề comment
+├── build_resume_notebook.py # script sinh notebook resume từ _nbcells_resume/
+├── _nbcells/                # nguồn từng ô (md = markdown, py = code) + ORDER.txt
+└── _nbcells_resume/         # nguồn từng ô của notebook resume + ORDER.txt
 ```
 
 Các ô chính của notebook (22 ô, chạy theo thứ tự từ trên xuống):
@@ -161,12 +161,11 @@ hưởng tới chất lượng.
 Ô phân tích (ô 14) lấy giá trị tốt nhất của **mỗi** nhóm rồi **ghép** thành
 cấu hình tối ưu để huấn luyện 30 epoch.
 
-### Kiểm tra trước khi đẩy lên Colab
+### Sinh lại notebook khi sửa nguồn ô
 
 ```bash
-python notebooks/build_colab_notebook.py   # sinh lại notebook từ _nbcells/
-python notebooks/_lint_nb.py               # kiểm tra tĩnh (biến, đường dẫn)
-python notebooks/_verify_nb.py             # chạy thử 21 ô trên tập con
+python notebooks/build_colab_notebook.py    # sinh lại colab_train.ipynb từ _nbcells/
+python notebooks/build_resume_notebook.py   # sinh lại colab_train_resume.ipynb từ _nbcells_resume/
 ```
 
 Quy tắc khi chọn cấu hình: **chỉ chọn trên tập kiểm định 2015**, tập kiểm thử 2016
