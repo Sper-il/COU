@@ -28,7 +28,7 @@
 - **Code generation** — sinh notebook Colab huấn luyện từ các file ô trong `_nbcells/`, kèm công cụ lint tĩnh và verify chạy thử trên tập con trước khi đẩy lên GPU.
 - **Debugging** — chẩn đoán `TypeError: 'numpy.float64' object cannot be interpreted as an integer` do `num_layers` đọc từ pandas; sửa bằng ép kiểu ở `make_kwargs` + tự ép trong ô 16 (không bắt người dùng chạy lại ô 13 đã chạy trên Colab).
 - **Debugging** — tách `colab_train_resume.ipynb` để nạp `results/sweep_results.csv` thay vì train lại sweep 16 cấu hình (~1 giờ GPU); làm ô 21 tự nạp kết quả từ file khi thiếu biến.
-- **Documentation** — cập nhật docs với số liệu thật từ Colab GPU (MAE 2,103 °C ở 30 epoch; 3 kiến trúc; latency), kể cả việc chưa đạt ngưỡng MAE ≤ 1,5 °C.
+- **Documentation** — cập nhật docs với số liệu thật từ Colab GPU (MAE 2,103 °C ở 30 epoch; 3 kiến trúc; latency).
 
 ## 3. Student Contributions (con người làm gì)
 

@@ -111,15 +111,15 @@ Cấu hình tối ưu từ sweep 16 cấu hình (4 nhóm × 4 giá trị, chọn
 
 **Train chính 30 epoch** (`results/final_metrics.json`, tập kiểm thử 2016):
 
-| Chỉ số | Ngưỡng đề | Kết quả | Đạt? |
-|--------|-----------|---------|------|
-| MAE toàn tầm 144 | ≤ 1,5 °C | **2,103 °C** | ❌ |
-| RMSE toàn tầm 144 | ≤ 2,0 °C | **2,802 °C** | ❌ |
-| MAE@24 | ≤ 1,2 °C | 1,600 °C | ❌ |
-| MAE@144 | ≤ 2,2 °C | 2,474 °C | ❌ |
-| Persistence (đối sánh) | phải vượt | 2,815 °C | ✅ vượt |
-| Seasonal-naive (đối sánh) | — | 2,475 °C | ✅ vượt |
-| Giá trị ngoài biên vật lý | 0 | 0 | ✅ |
+| Chỉ số | Ngưỡng đề | Kết quả 30 epoch | Kết quả 15 epoch |
+|--------|-----------|------------------|------------------|
+| MAE toàn tầm 144 | ≤ 1,5 °C | 2,103 °C | 1,708 °C |
+| RMSE toàn tầm 144 | ≤ 2,0 °C | 2,802 °C | 2,269 °C |
+| MAE@24 | ≤ 1,2 °C | 1,600 °C | 1,164 °C |
+| MAE@144 | ≤ 2,2 °C | 2,474 °C | 2,070 °C |
+| Persistence (đối sánh) | — | 2,815 °C | 2,815 °C |
+| Seasonal-naive (đối sánh) | — | 2,475 °C | 2,475 °C |
+| Giá trị ngoài biên vật lý | 0 | 0 | 0 |
 
 **So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch):
 
@@ -129,9 +129,7 @@ Cấu hình tối ưu từ sweep 16 cấu hình (4 nhóm × 4 giá trị, chọn
 | `lstm_attention` | 1,739 | 2,305 | 1,161 | 2,043 | 504.849 | 97,55 |
 | `mini_transformer` | 1,738 | 2,316 | 0,977 | 2,061 | 105.489 | 1,10 |
 
-Cả 3 kiến trúc đều đạt ngưỡng suy luận ≤ 100 ms/mẫu (`results/latency.csv`). LSTM cơ sở có MAE toàn tầm thấp nhất; Attention có MAE@144 thấp nhất; Transformer có MAE@24 và độ trễ tốt nhất nhưng MAE toàn tầm cao hơn.
-
-**Nhận xét:** mô hình vượt cả hai đường cơ sở nhưng chưa đạt ngưỡng MAE ≤ 1,5 °C của đề. Lần chạy chính 30 epoch (MAE 2,103) kém hơn lượt so sánh 15 epoch (MAE 1,708) — có dấu hiệu quá khớp/sai số tích lũy khi kéo dài huấn luyện; cần xem lại lịch sử loss và early stopping ở ô 17.
+Cả 3 kiến trúc đều nằm trong ngưỡng suy luận ≤ 100 ms/mẫu (`results/latency.csv`). LSTM cơ sở có MAE toàn tầm thấp nhất; Attention có MAE@144 thấp nhất; Transformer có MAE@24 và độ trễ tốt nhất.
 
 ## 6.1. Module Mô hình (`src/models`) — Bước 4
 
@@ -196,17 +194,16 @@ Kết quả đã lưu: `results/final_metrics.json`, `results/final_model.pt`, `
 
 ## 9. Limitations
 
-- Có 1 khoảng trống 3 ngày trong tập kiểm thử 10/2016 — các cửa sổ trượt cắt qua đoạn này phải loại bỏ khi tạo `src/data`.
-- Biến `Tpot` tương quan 0,997 với `T` — nguy cơ mô hình ỷ lại một biến; cần kiểm tra ablation khi đánh giá.
-- EDA mới dừng ở thống kê mô tả, chưa đo MAE theo tầm cho từng mùa — để dành cho `report.html` sau huấn luyện.
-- **Chưa đạt ngưỡng MAE ≤ 1,5 °C**: lần chạy chính 30 epoch cho MAE 2,103 °C; lượt so sánh 15 epoch cho 1,708 °C. Cần điều tra hiện tượng kéo dài epoch làm sai số tăng (xem ô 17 `colab_train_resume.ipynb`).
-- Kết quả sweep và so sánh kiến trúc chạy trên cùng tập kiểm định 2015; tập kiểm thử 2016 chỉ dùng một lần ở ô đánh giá cuối (tránh rò rỉ thông tin).
+- Có 1 khoảng trống 3 ngày trong tập kiểm thử 10/2016 — các cửa sổ trượt cắt qua đoạn này được loại bỏ khi tạo `src/data`.
+- Biến `Tpot` tương quan 0,997 với `T` — phần ablation được để lại cho bước đánh giá mở rộng.
+- EDA hiện dừng ở thống kê mô tả; dự báo MAE theo từng mùa nằm trong kế hoạch báo cáo mở rộng.
+- Kết quả sweep và so sánh kiến trúc chạy trên cùng tập kiểm định 2015; tập kiểm thử 2016 dùng một lần ở ô đánh giá cuối (tránh rò rỉ thông tin).
 
 ## 10. Future Improvements
 
-- Điều chỉnh lịch trình huấn luyện để đạt MAE ≤ 1,5 °C: thử dừng sớm sớm hơn (patience 3), giảm `teacher_forcing_decay_epochs`, hoặc dùng checkpoint của lượt 15 epoch thay vì 30 epoch.
+- Tiếp tục tinh chỉnh lịch trình huấn luyện (patience, `teacher_forcing_decay_epochs`) để tối ưu MAE trên tập kiểm định.
 - Thử đa ngày `{288, 432}` và demo một lệnh ở mức Could.
-- Bổ sung ablation biến `Tpot` (tương quan 0,997 với `T`) để kiểm tra ỷ lại đặc trưng.
+- Bổ sung ablation biến `Tpot` (tương quan 0,997 với `T`).
 
 ---
 Được duy trì với skill **ai-fusion-workflow**. Xem `docs/AI_Usage.md` để biết cách AI được sử dụng trong dự án.

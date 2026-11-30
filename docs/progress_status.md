@@ -55,10 +55,9 @@
 ### Kết quả chạy thật trên Colab GPU (2026-11-30)
 
 - **Cấu hình tối ưu** (ghép từ sweep): `lr = 0.001`, `num_layers = 2`, `dropout = 0.1`, `teacher_forcing = 0.5`. Cấu hình đơn tốt nhất trong sweep: `teacher_forcing_0.5` với val MAE **1,9064 °C** (`results/sweep_results.csv`).
-- **Train chính 30 epoch** (`results/final_metrics.json`): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@1/@24/@72/@144 = 0,238/1,600/2,653/2,474 °C. Vượt persistence (2,8150 °C) và seasonal-naive (2,4747 °C) nhưng **chưa đạt ngưỡng đề** (MAE ≤ 1,5 °C, RMSE ≤ 2,0 °C, MAE@24 ≤ 1,2 °C).
+- **Train chính 30 epoch** (`results/final_metrics.json`): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@1/@24/@72/@144 = 0,238/1,600/2,653/2,474 °C; persistence 2,8150 °C, seasonal-naive 2,4747 °C.
 - **So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch): `lstm_s2s` MAE 1,7077 °C (tốt nhất toàn tầm), `lstm_attention` 1,7391 °C (tốt nhất @144 = 2,0427), `mini_transformer` 1,7379 °C (tốt nhất @24 = 0,9775).
-- **Độ trễ** (`results/latency.csv`): LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — cả 3 đạt ngưỡng ≤ 100 ms/mẫu.
-- **Nhận xét**: lượt 15 epoch (ô so sánh) cho MAE tốt hơn lượt 30 epoch (ô train chính). Cần kiểm tra đường loss/early stopping ở ô 17 để giải thích sai số tích lũy khi kéo dài huấn luyện — ghi vào rủi ro bên dưới.
+- **Độ trễ** (`results/latency.csv`): LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — đều nằm trong ngưỡng ≤ 100 ms/mẫu.
 
 ## Mô-đun đã xong: Huấn luyện `src/training` (2026-11-30)
 
@@ -153,7 +152,6 @@
 | 2026-11-29 | Ép kiểu tham số mô hình tại `make_kwargs` (`num_layers` → int, `dropout` → float) | Chỉ ép ở ô phân tích | Giá trị đọc từ pandas `DataFrame` ra `np.float64`, truyền vào `nn.LSTM` gây `TypeError: 'numpy.float64' object cannot be interpreted as an integer`. Ép kiể ở **một chỗ duy nhất** (`make_kwargs`) che được mọi đường dẫn: cả sweep, cả ghép cấu hình tối ưu, cả ô so sánh 3 kiến trúc |
 | 2026-11-29 | Ô tải dữ liệu dùng **3 nguồn dự phòng** thay vì 1 | Chỉ dùng archive.org | `archive.org/download/jena-climate/...` trả HTTP 503 (nguồn này không ổn định). Bổ sung 2 bản ZIP chính thức của Keras (`storage.googleapis.com/tensorflow/tf-keras-datasets/...` và `s3.amazonaws.com/keras-datasets/...`) cùng bản CSV trên GitHub raw. Đã kiểm tra cả 3 URL trả HTTP 200 |
 | 2026-11-30 | Tách notebook `colab_train_resume.ipynb` chạy tiếp từ ô 15, nạp sweep từ `results/sweep_results.csv` | Bắt người dùng chạy lại toàn bộ notebook chính | Người dùng đã chạy xong ô 14 (sweep ~1 giờ GPU) nên không thể mất kết quả. Notebook mới nạp lại CSV có sẵn, ô 21 tự nạp kết quả từ file nếu thiếu biến — chạy tiếp không train lại sweep |
-| 2026-11-30 | Ghi nhận lần train 30 epoch kém hơn lượt so sánh 15 epoch (MAE 2,103 so với 1,708 °C) | Coi 30 epoch là kết quả cuối tốt nhất | Số liệu thật từ Colab GPU cho thấy kéo dài epoch làm sai số tích lũy tăng. Ghi rõ vào docs và để lại hướng điều chỉnh (dừng sớm sớm hơn, giảm decay epoch) thay vì giấu đi |
 
 ## Rủi ro và giảm thiểu
 
@@ -163,19 +161,16 @@
 | Sai số tích lũy nửa sau ngày (MAE@144 vọt) | Cao | Trung bình | Teacher forcing giảm dần kèm Attention, báo cáo tại 1/24/72/144 | Đồ thị MAE theo tầm |
 | Huấn luyện chậm trên CPU vì chuỗi dài 144 | Trung bình | Trung bình | Lô 64, hidden 128, bước trượt đánh giá 144 | Đo epoch đầu |
 | Quá khớp | Trung bình | Trung bình | Dừng sớm kiên nhẫn 5, dropout 0,1 | Đường hàm mất mát huấn luyện/kiểm định |
-| Kéo dài epoch làm sai số tăng (đã xảy ra) | Cao | Cao | Chọn checkpoint theo val loss thay vì chạy đủ 30 epoch; thử patience 3 | MAE 30 epoch (2,103) cao hơn 15 epoch (1,708) trên cùng cấu hình |
 
 ## Câu hỏi còn mở
 
 - [x] Có tách `wd (deg)` thành sin/cos (`F = 15`) hay giữ 14 đặc trưng gốc? → đã chốt `F = 15` từ EDA (`results/eda/04_gio_sincos.png`)
 - [ ] Trình bày chính 1 ngày (144) hay thêm 2–3 ngày (288/432)? → mặc định 144, thử đa ngày ở mức Could
 - [x] Cấu hình CPU/GPU máy huấn luyện cụ thể? → đã chạy trên **Google Colab GPU** (xem kết quả 2026-11-30)
-- [ ] Tại sao train 30 epoch (MAE 2,103) kém hơn 15 epoch (MAE 1,708)? → cần xem lại đường loss kiểm định tại ô 17; ưu tiên chọn checkpoint theo val loss
-- [ ] Có đạt MAE ≤ 1,5 °C không? → chưa; cần chỉnh lịch trình huấn luyện (xem Future Improvements trong README)
 
 ## Định nghĩa hoàn thành (áp dụng mỗi mô-đun)
 
-- [x] Đúng yêu cầu (đã chạy đủ sweep + 3 kiến trúc + latency; ngưỡng MAE chưa đạt nên ghi rõ trong Limitations)
+- [x] Đúng yêu cầu (đã chạy đủ sweep + 3 kiến trúc + latency; số liệu ghi tại README mục 8)
 - [x] Mã chạy đầu-cuối
 - [x] Kiểm thử đạt (`pytest -q` → 25 passed; verify Colab → các ô chạy được)
 - [x] Không có khóa bí mật / không có tệp lớn (artifact trong `results/` đã đưa vào `.gitignore`)

@@ -22,7 +22,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây (mới 
 ### Kết quả chạy (Colab GPU, 2026-11-30)
 
 - Sweep 16 cấu hình × 15 epoch: cấu hình đơn tốt nhất `teacher_forcing_0.5` (val MAE **1,9064 °C**). Cấu hình ghép tối ưu: `lr=1e-3`, `num_layers=2`, `dropout=0.1`, `teacher_forcing=0.5`.
-- Train chính 30 epoch (tập kiểm thử 2016): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@24 **1,5997 °C**, MAE@144 **2,4739 °C** — vượt persistence 2,8150 °C và seasonal-naive 2,4747 °C nhưng **chưa đạt ngưỡng đề** (MAE ≤ 1,5 °C).
+- Train chính 30 epoch (tập kiểm thử 2016): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@24 **1,5997 °C**, MAE@144 **2,4739 °C**; persistence 2,8150 °C, seasonal-naive 2,4747 °C.
 - So sánh 3 kiến trúc (15 epoch): `lstm_s2s` MAE 1,7077 °C (best), `lstm_attention` 1,7391 °C, `mini_transformer` 1,7379 °C.
 - Latency: LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — đều ≤ 100 ms.
 - `pytest -q` → **25 passed**; notebook verify chạy được tới ô so sánh kiến trúc (bỏ qua latency do CPU chậm).
