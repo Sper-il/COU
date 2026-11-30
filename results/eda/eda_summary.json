@@ -1,0 +1,99 @@
+{
+  "shape": [
+    420551,
+    16
+  ],
+  "time_min": "2009-01-01 00:10:00",
+  "time_max": "2017-01-01 00:00:00",
+  "nan_per_col": {
+    "Date Time": 0,
+    "p (mbar)": 0,
+    "T (degC)": 0,
+    "Tpot (K)": 0,
+    "Tdew (degC)": 0,
+    "rh (%)": 0,
+    "VPmax (mbar)": 0,
+    "VPact (mbar)": 0,
+    "VPdef (mbar)": 0,
+    "sh (g/kg)": 0,
+    "H2OC (mmol/mol)": 0,
+    "rho (g/m**3)": 0,
+    "wv (m/s)": 0,
+    "max. wv (m/s)": 0,
+    "wd (deg)": 0
+  },
+  "sentinel_minus9999": {
+    "p (mbar)": 0,
+    "T (degC)": 0,
+    "Tpot (K)": 0,
+    "Tdew (degC)": 0,
+    "rh (%)": 0,
+    "VPmax (mbar)": 0,
+    "VPact (mbar)": 0,
+    "VPdef (mbar)": 0,
+    "sh (g/kg)": 0,
+    "H2OC (mmol/mol)": 0,
+    "rho (g/m**3)": 0,
+    "wv (m/s)": 18,
+    "max. wv (m/s)": 20,
+    "wd (deg)": 0
+  },
+  "target_describe": {
+    "count": 420551.0,
+    "mean": 9.450147354304233,
+    "std": 8.423365210385153,
+    "min": -23.01,
+    "25%": 3.36,
+    "50%": 9.42,
+    "75%": 15.47,
+    "max": 37.28
+  },
+  "year_counts": {
+    "2009": 52557,
+    "2010": 52704,
+    "2011": 52560,
+    "2012": 52704,
+    "2013": 52559,
+    "2014": 52647,
+    "2015": 52560,
+    "2016": 52259,
+    "2017": 1
+  },
+  "freq_mode_min": 10.0,
+  "max_gap": "3 days 02:20:00",
+  "corr_with_T": {
+    "T (degC)": 1.0,
+    "Tpot (K)": 0.9968266093108109,
+    "VPmax (mbar)": 0.9511125343504239,
+    "Tdew (degC)": 0.8957080926670743,
+    "VPact (mbar)": 0.8676732066299467,
+    "H2OC (mmol/mol)": 0.8671766914506182,
+    "sh (g/kg)": 0.8667549017980225,
+    "VPdef (mbar)": 0.7617442842534616,
+    "wd (deg)": 0.03873201985587684,
+    "max. wv (m/s)": -0.0028709710321569576,
+    "wv (m/s)": -0.0046894419822535605,
+    "p (mbar)": -0.045374900539301266,
+    "rh (%)": -0.5724156681376886,
+    "rho (g/m**3)": -0.9634096222124037
+  },
+  "persistence_2016": {
+    "n_days": 362,
+    "MAE_full": 2.8058105049109887,
+    "MAE@1": 0.11883977900552493,
+    "MAE@24": 0.9421328268876612,
+    "MAE@72": 1.7701914518109267,
+    "MAE@144": 2.8058105049109887
+  },
+  "n_windows_train_s12": 35022,
+  "n_windows_eval_s144": 2919,
+  "decision_F": "F = 15 (14 biến, wd gốc thay bằng wd_sin/wd_cos)",
+  "plots": [
+    "01_nhietdo_chuoi_va_chukyngay.png",
+    "02_phanphoi_14bien.png",
+    "03_tuongquan.png",
+    "04_gio_sincos.png",
+    "05_thang_va_khoangtrong.png",
+    "06_cuaso_144_144.png"
+  ]
+}

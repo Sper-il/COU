@@ -1,0 +1,4 @@
+arch,latency_ms,dat
+lstm_s2s,63.83,True
+lstm_attention,97.55,True
+mini_transformer,1.1,True
