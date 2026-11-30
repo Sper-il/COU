@@ -1,8 +1,6 @@
-# Dữ liệu lớn và kết quả chạy — không commit
+# Dữ liệu lớn sinh ra khi chạy — không commit
 data/processed/
 data/splits/
-results/runs/
-results/eda/
 models/checkpoints/*.pt
 models/trained/*.pt
 __pycache__/
@@ -10,9 +8,3 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .pytest_cache/
-
-# Kết quả sinh ra khi chạy notebook (không nên commit)
-results/final_metrics.json
-results/final_model.pt
-results/compare_architectures.csv
-results/latency.csv
