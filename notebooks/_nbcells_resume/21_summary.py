@@ -1,5 +1,48 @@
 # === 21. Tổng kết và kiểm tra nghiệm thu ===
 
+# Ô này cần các biến `final_metrics`, `COMPARE_DF`, `latency_df` được tạo ở
+# các ô 18/19/20. Nếu bạn nhảy cóc tới ô này (hoặc chạy lại notebook mới),
+# tự nạp lại từ các file kết quả đã lưu trong `results/` — không cần train lại.
+
+def _load_if_missing(name: str, path: str, loader):
+    """Gán biến `name` vào globals() từ file nếu biến đó chưa tồn tại."""
+    if name in globals():
+        return globals()[name]
+    p = Path(path)
+    if not p.exists():
+        raise NameError(
+            f"Biến `{name}` chưa tồn tại và không tìm thấy {path}. "
+            f"Hãy chạy lần lượt các ô 16 → 17 → 18 → 19 → 20 trước ô tổng kết.")
+    value = loader(p)
+    globals()[name] = value
+    print(f"  [tự nạp] {name} từ {path}")
+    return value
+
+
+def _load_optional(name: str, path: str, loader, empty):
+    """Nạp biến từ file nếu có; nếu không trả về giá trị rỗng + ghi chú."""
+    if name in globals():
+        return globals()[name]
+    p = Path(path)
+    if p.exists():
+        value = loader(p)
+        print(f"  [tự nạp] {name} từ {path}")
+    else:
+        value = empty
+        print(f"  [bỏ qua] {name}: chưa có {path} (hãy chạy ô tương ứng để có số liệu)")
+    globals()[name] = value
+    return value
+
+
+print("  Kiểm tra các biến đầu vào của ô tổng kết:")
+final_metrics = _load_if_missing(
+    "final_metrics", "results/final_metrics.json",
+    lambda p: json.loads(p.read_text(encoding="utf-8")))
+COMPARE_DF = _load_optional(
+    "COMPARE_DF", "results/compare_architectures.csv", pd.read_csv, pd.DataFrame())
+latency_df = _load_optional(
+    "latency_df", "results/latency.csv", pd.read_csv, pd.DataFrame())
+
 print("=" * 74)
 print("TỔNG KẾT KẾT QUẢ")
 print("=" * 74)
