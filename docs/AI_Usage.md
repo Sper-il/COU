@@ -12,6 +12,9 @@
 | Documentation | Cursor + Claude | 2026-11-03 | Nháp `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md`, báo cáo EDA HTML |
 | Debugging | Cursor + Claude | 2026-11-03 | Sửa lỗi encoding `cp932` khi in tiếng Việt trên Windows (ép `stdout` UTF-8 + `PYTHONIOENCODING`) |
 | Review | Cursor + Claude | 2026-11-03 | Tự review script EDA và HTML theo checklist offline (base64, không CDN, số khớp JSON) |
+| Code generation | Cursor + Claude | 2026-11-29 | Viết notebook Colab `colab_train.ipynb` (22 ô) + bộ sinh/kiểm tra `_nbcells/`, `build_colab_notebook.py`, `_lint_nb.py`, `_verify_nb.py` |
+| Debugging | Cursor + Claude | 2026-11-29→30 | Sửa lỗi `TypeError: numpy.float64` trong `make_kwargs`/ô 16, lỗi 503 nguồn tải dữ liệu, treo `num_workers`, `sys.path` trên `/content`; tách `colab_train_resume.ipynb` |
+| Documentation | Cursor + Claude | 2026-11-30 | Cập nhật README/progress_status/CHANGELOG/AI_Usage với kết quả thật từ Colab GPU |
 
 ## 2. Plain Purposes
 
@@ -22,6 +25,10 @@
 - **Documentation** — nháp README 10 mục và bộ docs kỹ thuật từ `docs/define.md` + kết quả EDA thật.
 - **Debugging** — chẩn đoán `UnicodeEncodeError: 'cp932'` khi chạy script có tiếng Việt trên PowerShell, đề xuất ép UTF-8.
 - **Review** — kiểm tra `eda_report.html` offline thật sự (tách base64 rồi quét link ngoài), kiểm tra số trong HTML khớp `eda_summary.json`.
+- **Code generation** — sinh notebook Colab huấn luyện từ các file ô trong `_nbcells/`, kèm công cụ lint tĩnh và verify chạy thử trên tập con trước khi đẩy lên GPU.
+- **Debugging** — chẩn đoán `TypeError: 'numpy.float64' object cannot be interpreted as an integer` do `num_layers` đọc từ pandas; sửa bằng ép kiểu ở `make_kwargs` + tự ép trong ô 16 (không bắt người dùng chạy lại ô 13 đã chạy trên Colab).
+- **Debugging** — tách `colab_train_resume.ipynb` để nạp `results/sweep_results.csv` thay vì train lại sweep 16 cấu hình (~1 giờ GPU); làm ô 21 tự nạp kết quả từ file khi thiếu biến.
+- **Documentation** — cập nhật docs với số liệu thật từ Colab GPU (MAE 2,103 °C ở 30 epoch; 3 kiến trúc; latency), kể cả việc chưa đạt ngưỡng MAE ≤ 1,5 °C.
 
 ## 3. Student Contributions (con người làm gì)
 
@@ -46,6 +53,10 @@
 | `src/models/smoke_test.py` | Kiểm thử nhanh 3 kiến trúc trên dữ liệu Jena thật, 1 lệnh | "Viết script kiểm thử model trên dữ liệu thật: shape, MAE °C gốc so với persistence, loss, biên vật lý, độ trễ suy luận" |
 | `tests/unit/test_models.py` | 13 kiểm thử: shape, tự hồi tiếp, teacher forcing, `mse_loss`, kích thước checkpoint, validate shape, `build_model`, cổng trộn, độ trễ | "Viết kiểm thử đơn vị cho module Mô hình theo checklist nghiệm thu Bước 4, kèm test chống tái phát lỗi đã sửa" |
 | `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md` | Bộ docs bổ sung theo khung skill | "Bổ sung docs còn thiếu theo templates, số liệu từ eda_summary.json" |
+| `notebooks/colab_train.ipynb`, `notebooks/_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
+| `notebooks/colab_train_resume.ipynb`, `notebooks/_nbcells_resume/` | Notebook chạy tiếp từ ô 15, nạp sweep từ CSV | "Tôi đã chạy cell 14 rồi, làm 1 file notebook riêng để chạy từ cell 15 xuống, đừng chạy lại sweep" |
+| `notebooks/_lint_nb.py`, `_verify_nb.py`, `_verify_resume_nb.py` | Kiểm tra tĩnh + chạy thử tập con | "Check kĩ hết các lỗi, không được có lỗi nào khi đẩy lên Colab chạy" |
+| `results/*.csv`, `results/final_metrics.json` | Kết quả thật từ Colab GPU (đã chạy) | Do người dùng chạy notebook trên Colab GPU, AI chỉ đọc số để cập nhật docs |
 
 ## 5. Prompt Purpose (cho mỗi artifact)
 

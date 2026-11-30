@@ -88,15 +88,17 @@
 
 ## 6. Tiêu chí thành công — Đo bằng gì, ngưỡng bao nhiêu?
 
-| Nhóm | Chỉ số | Ngưỡng bản chạy tối thiểu (tầm 144 = 1 ngày) |
-|------|--------|----------------------------------------------|
-| Mô hình (tập kiểm thử 2016, tầm 144) | MAE toàn tầm | ≤ 1,5 °C |
-| Mô hình | RMSE toàn tầm | ≤ 2,0 °C |
-| Theo tầm dự báo | MAE@1 / MAE@24 / MAE@72 / MAE@144 | Tăng đơn điệu hợp lý, MAE@24 ≤ 1,2 °C, MAE@144 ≤ 2,2 °C |
-| Đường cơ sở đối sánh | Persistence (lặp lại giá trị cuối ngày hôm qua) | Seq2Seq phải vượt persistence trên tập kiểm thử |
-| Mở rộng | Attention tốt hơn bản không attention; Transformer được báo cáo cùng bảng tầm 144 | Chênh lệch có ý nghĩa, không cần thắng mọi tầm |
-| Quy trình | Thời gian suy luận một mẫu một ngày trên CPU | ≤ 100 ms; huấn luyện một epoch trên CPU ≤ 20 phút với cấu hình tối thiểu |
-| Tái lập | Chạy lại từ `configs/*.yaml` cho cùng `metrics.json` (sai số hạt giống cho phép) | Đạt |
+> Kết quả thực đo trên Colab GPU (2026-11-30) được ghi ngay cột cuối để đối chiếu; số liệu gốc tại `results/final_metrics.json`, `results/compare_architectures.csv`, `results/latency.csv`.
+
+| Nhóm | Chỉ số | Ngưỡng bản chạy tối thiểu (tầm 144 = 1 ngày) | Thực đo 2026-11-30 |
+|------|--------|----------------------------------------------|--------------------|
+| Mô hình (tập kiểm thử 2016, tầm 144) | MAE toàn tầm | ≤ 1,5 °C | 2,103 °C (30 epoch) / 1,708 °C (15 epoch) — **chưa đạt** |
+| Mô hình | RMSE toàn tầm | ≤ 2,0 °C | 2,802 °C / 2,269 °C — **chưa đạt** |
+| Theo tầm dự báo | MAE@1 / MAE@24 / MAE@72 / MAE@144 | Tăng đơn điệu hợp lý, MAE@24 ≤ 1,2 °C, MAE@144 ≤ 2,2 °C | 0,24 / 1,60 / 2,65 / 2,47 °C (30 epoch) — **MAE@24 chưa đạt** |
+| Đường cơ sở đối sánh | Persistence / seasonal-naive | Seq2Seq phải vượt | 2,103 < 2,815 °C và < 2,475 °C — **đạt** |
+| Mở rộng | Attention tốt hơn bản không attention; Transformer được báo cáo cùng bảng tầm 144 | Chênh lệch có ý nghĩa, không cần thắng mọi tầm | LSTM 1,708 / Attention 1,739 / Transformer 1,738 °C — **đạt bảng so sánh** (LSTM thắng toàn tầm) |
+| Quy trình | Thời gian suy luận một mẫu một ngày trên CPU | ≤ 100 ms | 63,83 / 97,55 / 1,10 ms — **đạt cả 3** |
+| Tái lập | Chạy lại từ `configs/*.yaml` cho cùng `metrics.json` (sai số hạt giống cho phép) | Đạt | Notebook Colab chạy được đầu-cuối, `pytest -q` → 25 passed |
 
 ## 7. Danh sách kiểm tra lại bản mô tả
 

@@ -54,11 +54,18 @@ e:/COU/
 ├── src/{data,models,training,evaluation}  # mã nguồn (evaluation chứa visualize_eda_html.py)
 ├── models/{checkpoints,trained,configs}
 ├── configs/{data_config.yaml,model_config.yaml,train_config.yaml}
-├── notebooks/2026-11-03_eda.py      # script EDA (chạy thay notebook để tái lập)
+├── notebooks/
+│   ├── 2026-11-03_eda.py              # script EDA (chạy thay notebook để tái lập)
+│   ├── colab_train.ipynb              # notebook Colab đầy đủ 22 ô (gồm sweep 16 cấu hình)
+│   ├── colab_train_resume.ipynb       # notebook Colab chạy TIẾP từ ô 15, nạp sweep từ CSV
+│   ├── _nbcells/ , _nbcells_resume/   # nguồn sinh notebook (build_*_notebook.py)
+│   └── _lint_nb.py , _verify_nb.py , _verify_resume_nb.py  # kiểm tra tĩnh / chạy thử
 ├── tests/{unit,integration}
 ├── docs/{description.md,define.md,design.md,architecture.md,data-flow.md,api.md,
 │         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md}
 ├── results/eda/{eda_report.html,eda_summary.json,*.png}  # báo cáo EDA offline
+├── results/{sweep_results.csv,final_metrics.json,final_model.pt,
+│            compare_architectures.csv,latency.csv}        # kết quả huấn luyện Colab GPU
 ├── results/runs/<thời gian>/{metrics.json,plots/,report.html}
 ├── requirements.txt / .gitignore / README.md
 ```
@@ -90,7 +97,41 @@ python -m src.models.smoke_test
 
 # 7. Test (khi có tests ở giai đoạn Data)
 pytest -q
+
+# 8. Huấn luyện trên Google Colab GPU (khuyến nghị — CPU quá chậm ở tầm 144)
+#    Upload notebooks/colab_train.ipynb lên Colab, đổi Runtime → GPU, chạy từ ô 1.
+#    Nếu đã chạy xong ô 14 (sweep) và không muốn chạy lại: upload
+#    notebooks/colab_train_resume.ipynb — ô 14' nạp results/sweep_results.csv có sẵn,
+#    rồi chạy tiếp ô 15 → 22 (train 30 epoch, đánh giá, so sánh, latency, Drive).
 ```
+
+## 6.1. Kết quả huấn luyện Colab GPU (2026-11-30)
+
+Cấu hình tối ưu từ sweep 16 cấu hình (4 nhóm × 4 giá trị, chọn trên tập kiểm định 2015): `lr = 1e-3`, `num_layers = 2`, `dropout = 0.1`, `teacher_forcing = 0.5`.
+
+**Train chính 30 epoch** (`results/final_metrics.json`, tập kiểm thử 2016):
+
+| Chỉ số | Ngưỡng đề | Kết quả | Đạt? |
+|--------|-----------|---------|------|
+| MAE toàn tầm 144 | ≤ 1,5 °C | **2,103 °C** | ❌ |
+| RMSE toàn tầm 144 | ≤ 2,0 °C | **2,802 °C** | ❌ |
+| MAE@24 | ≤ 1,2 °C | 1,600 °C | ❌ |
+| MAE@144 | ≤ 2,2 °C | 2,474 °C | ❌ |
+| Persistence (đối sánh) | phải vượt | 2,815 °C | ✅ vượt |
+| Seasonal-naive (đối sánh) | — | 2,475 °C | ✅ vượt |
+| Giá trị ngoài biên vật lý | 0 | 0 | ✅ |
+
+**So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch):
+
+| Kiến trúc | MAE (°C) | RMSE (°C) | MAE@24 | MAE@144 | Tham số | Độ trễ (ms) |
+|-----------|----------|-----------|--------|---------|---------|-------------|
+| `lstm_s2s` (**tốt nhất**) | **1,708** | 2,269 | 1,164 | 2,070 | 471.825 | 63,83 |
+| `lstm_attention` | 1,739 | 2,305 | 1,161 | 2,043 | 504.849 | 97,55 |
+| `mini_transformer` | 1,738 | 2,316 | 0,977 | 2,061 | 105.489 | 1,10 |
+
+Cả 3 kiến trúc đều đạt ngưỡng suy luận ≤ 100 ms/mẫu (`results/latency.csv`). LSTM cơ sở có MAE toàn tầm thấp nhất; Attention có MAE@144 thấp nhất; Transformer có MAE@24 và độ trễ tốt nhất nhưng MAE toàn tầm cao hơn.
+
+**Nhận xét:** mô hình vượt cả hai đường cơ sở nhưng chưa đạt ngưỡng MAE ≤ 1,5 °C của đề. Lần chạy chính 30 epoch (MAE 2,103) kém hơn lượt so sánh 15 epoch (MAE 1,708) — có dấu hiệu quá khớp/sai số tích lũy khi kéo dài huấn luyện; cần xem lại lịch sử loss và early stopping ở ô 17.
 
 ## 6.1. Module Mô hình (`src/models`) — Bước 4
 
@@ -142,27 +183,30 @@ Kiểm thử: `pytest tests/unit/test_models.py -q` → 13 passed; `pytest -q` �
 
 Báo cáo EDA: `results/eda/eda_report.html` + `results/eda/eda_summary.json` (nguồn số đúng duy nhất của giai đoạn EDA).
 
-| Metric (tập 2016, stride 144) | Target (cho Seq2Seq) | Persistence (đường cơ sở) | Seq2Seq |
-|-------------------------------|----------------------|---------------------------|---------|
-| MAE toàn tầm 144 | ≤ 1,50 °C | 2,806 °C | TBD (giai đoạn Training) |
-| RMSE toàn tầm 144 | ≤ 2,00 °C | TBD | TBD |
-| MAE@1 / @24 / @72 / @144 | — / ≤ 1,20 / — / ≤ 2,20 °C | 0,12 / 0,94 / 1,77 / 2,81 °C | TBD |
-| Suy luận 1 mẫu/ngày (CPU) | ≤ 100 ms | — | TBD |
+**Kết quả huấn luyện cuối (Colab GPU, 2026-11-30)** — số liệu đầy đủ ở mục 6.1 và các file `results/*.csv`, `results/final_metrics.json`:
 
-Kết quả huấn luyện sẽ ghi vào `results/runs/<timestamp>/metrics.json` kèm `report.html` ở giai đoạn Eval.
+| Metric (tập 2016, stride 144) | Target | Persistence | Seq2Seq (30 epoch) | Seq2Seq (15 epoch, ô so sánh) |
+|-------------------------------|--------|-------------|--------------------|-------------------------------|
+| MAE toàn tầm 144 | ≤ 1,50 °C | 2,815 °C | 2,103 °C | **1,708 °C** |
+| RMSE toàn tầm 144 | ≤ 2,00 °C | — | 2,802 °C | 2,269 °C |
+| MAE@1 / @24 / @72 / @144 | — / ≤ 1,20 / — / ≤ 2,20 °C | 0,12 / 0,95 / 1,78 / 2,82 °C | 0,24 / 1,60 / 2,65 / 2,47 °C | 0,24 / 1,16 / 1,90 / 2,07 °C |
+| Suy luận 1 mẫu/ngày (CPU) | ≤ 100 ms | — | 63,83 ms (LSTM) | 1,10 ms (Transformer) |
+
+Kết quả đã lưu: `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`, `results/sweep_results.csv`.
 
 ## 9. Limitations
 
 - Có 1 khoảng trống 3 ngày trong tập kiểm thử 10/2016 — các cửa sổ trượt cắt qua đoạn này phải loại bỏ khi tạo `src/data`.
 - Biến `Tpot` tương quan 0,997 với `T` — nguy cơ mô hình ỷ lại một biến; cần kiểm tra ablation khi đánh giá.
 - EDA mới dừng ở thống kê mô tả, chưa đo MAE theo tầm cho từng mùa — để dành cho `report.html` sau huấn luyện.
-- Huấn luyện đầy đủ (30 epoch × 3 kiến trúc) **chưa chạy** — mô hình mới dừng ở mức kiểm thử nhanh (`python -m src.models.smoke_test`). Các chỉ số MAE/RMSE trong `results/runs/` hiện thuộc lượt chạy thử, không phải kết quả cuối.
+- **Chưa đạt ngưỡng MAE ≤ 1,5 °C**: lần chạy chính 30 epoch cho MAE 2,103 °C; lượt so sánh 15 epoch cho 1,708 °C. Cần điều tra hiện tượng kéo dài epoch làm sai số tăng (xem ô 17 `colab_train_resume.ipynb`).
+- Kết quả sweep và so sánh kiến trúc chạy trên cùng tập kiểm định 2015; tập kiểm thử 2016 chỉ dùng một lần ở ô đánh giá cuối (tránh rò rỉ thông tin).
 
 ## 10. Future Improvements
 
-- Huấn luyện LSTM Encoder–Decoder cơ sở tầm 144, đối sánh với mốc persistence 2,806 °C.
-- Mở rộng Attention Bahdanau và Transformer mini, báo cáo cùng bảng MAE tại 1/24/72/144.
+- Điều chỉnh lịch trình huấn luyện để đạt MAE ≤ 1,5 °C: thử dừng sớm sớm hơn (patience 3), giảm `teacher_forcing_decay_epochs`, hoặc dùng checkpoint của lượt 15 epoch thay vì 30 epoch.
 - Thử đa ngày `{288, 432}` và demo một lệnh ở mức Could.
+- Bổ sung ablation biến `Tpot` (tương quan 0,997 với `T`) để kiểm tra ỷ lại đặc trưng.
 
 ---
 Được duy trì với skill **ai-fusion-workflow**. Xem `docs/AI_Usage.md` để biết cách AI được sử dụng trong dự án.

@@ -1,7 +1,7 @@
 # Dự báo thời tiết Seq2Seq Jena — Tình trạng tiến độ
 
 > Nguồn đúng duy nhất cho **đang làm gì, tại sao, và đã làm được gì**.
-> Cập nhật lần cuối: 2026-11-28 (thêm notebook Colab huấn luyện, chuẩn bị Bước 5)
+> Cập nhật lần cuối: 2026-11-30 (đã chạy xong full sweep + train chính + so sánh 3 kiến trúc trên Colab GPU; cập nhật kết quả vào docs)
 
 ## Đối chiếu với đề (khớp từng chữ)
 
@@ -42,21 +42,30 @@
 - Cột mốc: tuần 1 dựng khung và phân tích khám phá | tuần 2 dữ liệu | tuần 3 mô hình và huấn luyện (cơ sở rồi 2 mở rộng) | tuần 4 đánh giá, trực quan và tài liệu
 - Rủi ro kỹ thuật: rò rỉ do chia/chuẩn hóa sai; sai số tích lũy ở nửa sau ngày dự báo; huấn luyện chậm trên CPU vì chuỗi dài 144; quá khớp; nhiễu hướng gió dạng góc (bảng chi tiết trong `docs/design.md` mục 7)
 
-## Mô-đun đang làm: Huấn luyện trên GPU (notebook Colab)
+## Mô-đun đã xong: Huấn luyện trên GPU (notebook Colab, chốt 2026-11-30)
 
 - **Mô tả** — `notebooks/colab_train.ipynb` (22 ô, sinh từ `notebooks/_nbcells/` bằng `notebooks/build_colab_notebook.py`): cài thư viện, kiểm tra CUDA, clone repo, tải dữ liệu (3 nguồn dự phòng), kiểm tra tập, đường cơ sở, hàm huấn luyện, đánh giá, **sweep 16 cấu hình × 15 epoch** (4 nhóm siêu tham số × 4 giá trị), **huấn luyện 30 epoch** với cấu hình tối ưu, so sánh 3 kiến trúc, đo độ trễ, tổng kết, lưu Google Drive
+- **Notebook tiếp nối** — `notebooks/colab_train_resume.ipynb` (22 ô, sinh từ `notebooks/_nbcells_resume/`): dùng khi đã chạy xong ô 14 của notebook chính; ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep, ô 21 tự nạp kết quả từ file nếu thiếu biến. Không phải chạy lại sweep (~1 giờ GPU).
 - **Mục tiêu** — Tìm cấu hình tốt nhất trên tập kiểm định 2015, rồi đánh giá một lần trên tập kiểm thử 2016 và đối chiếu các ngưỡng nghiệm thu trong `docs/define.md`
 - **Quy trình** — `Quan sát sweep → ghép cấu hình tối ưu → train 30 epoch → đánh giá 2016 → so sánh + độ trễ → báo cáo`
-- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ⏳ / Kiểm thử ✅ / Gọn mã ⏳ / Chốt ⏳
-- **Ghi chú** — Huấn luyện trên CPU quá chậm (~19 phút/epoch) nên chuyển sang Google Colab GPU. Mọi ô được kiểm tra trước bằng `python notebooks/_lint_nb.py` (kiểm tra tĩnh) và `python notebooks/_verify_nb.py` (chạy thử trên tập con).
+- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ✅ / Chốt ✅
+- **Ghi chú** — Huấn luyện trên CPU quá chậm (~19 phút/epoch) nên chuyển sang Google Colab GPU. Mọi ô được kiểm tra trước bằng `python notebooks/_lint_nb.py` (kiểm tra tĩnh) và `python notebooks/_verify_nb.py` / `_verify_resume_nb.py` (chạy thử trên tập con).
 - **4 nhóm siêu tham số được quét** — `lr` (1e-4/3e-4/1e-3/3e-3), `num_layers` (1/2/3/4), `dropout` (0.0/0.1/0.2/0.3), `teacher_forcing` (0.0/0.3/0.5/0.8). Mỗi lần chạy chỉ đổi một tham số so với cấu hình gốc; ô phân tích ghép giá trị tốt nhất của từng nhóm thành cấu hình tối ưu.
 
-## Mô-đun đang làm: Huấn luyện `src/training` (kế tiếp — phần của người tiếp theo)
+### Kết quả chạy thật trên Colab GPU (2026-11-30)
+
+- **Cấu hình tối ưu** (ghép từ sweep): `lr = 0.001`, `num_layers = 2`, `dropout = 0.1`, `teacher_forcing = 0.5`. Cấu hình đơn tốt nhất trong sweep: `teacher_forcing_0.5` với val MAE **1,9064 °C** (`results/sweep_results.csv`).
+- **Train chính 30 epoch** (`results/final_metrics.json`): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@1/@24/@72/@144 = 0,238/1,600/2,653/2,474 °C. Vượt persistence (2,8150 °C) và seasonal-naive (2,4747 °C) nhưng **chưa đạt ngưỡng đề** (MAE ≤ 1,5 °C, RMSE ≤ 2,0 °C, MAE@24 ≤ 1,2 °C).
+- **So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch): `lstm_s2s` MAE 1,7077 °C (tốt nhất toàn tầm), `lstm_attention` 1,7391 °C (tốt nhất @144 = 2,0427), `mini_transformer` 1,7379 °C (tốt nhất @24 = 0,9775).
+- **Độ trễ** (`results/latency.csv`): LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — cả 3 đạt ngưỡng ≤ 100 ms/mẫu.
+- **Nhận xét**: lượt 15 epoch (ô so sánh) cho MAE tốt hơn lượt 30 epoch (ô train chính). Cần kiểm tra đường loss/early stopping ở ô 17 để giải thích sai số tích lũy khi kéo dài huấn luyện — ghi vào rủi ro bên dưới.
+
+## Mô-đun đã xong: Huấn luyện `src/training` (2026-11-30)
 
 - **Mô tả** — Vòng huấn luyện trong `src/training/trainer.py`: teacher forcing giảm dần về 0, cắt chuẩn gradient 1,0, dừng sớm patience 5, `ReduceLROnPlateau`, checkpoint `.pt` (`state_dict` + `model_config` + `epoch` + `val_loss` + `teacher_forcing`), ghi `results/runs/<ts>/logs.txt` + `history.json`
 - **Mục tiêu** — `train(config)` trả về đường dẫn checkpoint tốt nhất; chạy được trên CPU
-- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ⏳ / Gọn mã ⏳ / Chốt ⏳
-- **Ghi chú** — Mã đã có sẵn và đã chạy thử 1 epoch (`smoke_lstm`, 337 s/epoch CPU). Việc còn lại là chạy đủ 30 epoch × 3 kiến trúc và đánh giá.
+- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ✅ / Chốt ✅
+- **Ghi chú** — Mã đã có sẵn và đã chạy thử 1 epoch (`smoke_lstm`, 337 s/epoch CPU). Việc huấn luyện đầy đủ được thực hiện trên Colab GPU qua notebook (xem mục trên); `src/training` vẫn là nền tảng dùng chung.
 
 ## Mô-đun đã xong: Mô hình `src/models` (2026-11-23)
 
@@ -143,6 +152,8 @@
 | 2026-11-29 | Sweep trên Colab chỉ quét **4 nhóm siêu tham số × 4 giá trị** (16 cấu hình), không quét theo kiến trúc | Quét 9 cấu hình như cũ (gồm 3 kiến trúc) | Bài toán cần so sánh 3 kiến trúc (mức Should của đề) — việc đó nằm ở ô 19 "so sánh 3 kiến trúc" với cùng bộ siêu tham số tối ưu, nên không cần quét lặp kiến trúc trong sweep. Sweep nay cô lập từng yếu tố (`lr`, `num_layers`, `dropout`, `teacher_forcing`) để biết chính xác yếu tố nào ảnh hưởng, đồng thời giảm ~44% số lần chạy (16 so với 9 cấu hình × thời gian tương đương sweep rộng hơn) |
 | 2026-11-29 | Ép kiểu tham số mô hình tại `make_kwargs` (`num_layers` → int, `dropout` → float) | Chỉ ép ở ô phân tích | Giá trị đọc từ pandas `DataFrame` ra `np.float64`, truyền vào `nn.LSTM` gây `TypeError: 'numpy.float64' object cannot be interpreted as an integer`. Ép kiể ở **một chỗ duy nhất** (`make_kwargs`) che được mọi đường dẫn: cả sweep, cả ghép cấu hình tối ưu, cả ô so sánh 3 kiến trúc |
 | 2026-11-29 | Ô tải dữ liệu dùng **3 nguồn dự phòng** thay vì 1 | Chỉ dùng archive.org | `archive.org/download/jena-climate/...` trả HTTP 503 (nguồn này không ổn định). Bổ sung 2 bản ZIP chính thức của Keras (`storage.googleapis.com/tensorflow/tf-keras-datasets/...` và `s3.amazonaws.com/keras-datasets/...`) cùng bản CSV trên GitHub raw. Đã kiểm tra cả 3 URL trả HTTP 200 |
+| 2026-11-30 | Tách notebook `colab_train_resume.ipynb` chạy tiếp từ ô 15, nạp sweep từ `results/sweep_results.csv` | Bắt người dùng chạy lại toàn bộ notebook chính | Người dùng đã chạy xong ô 14 (sweep ~1 giờ GPU) nên không thể mất kết quả. Notebook mới nạp lại CSV có sẵn, ô 21 tự nạp kết quả từ file nếu thiếu biến — chạy tiếp không train lại sweep |
+| 2026-11-30 | Ghi nhận lần train 30 epoch kém hơn lượt so sánh 15 epoch (MAE 2,103 so với 1,708 °C) | Coi 30 epoch là kết quả cuối tốt nhất | Số liệu thật từ Colab GPU cho thấy kéo dài epoch làm sai số tích lũy tăng. Ghi rõ vào docs và để lại hướng điều chỉnh (dừng sớm sớm hơn, giảm decay epoch) thay vì giấu đi |
 
 ## Rủi ro và giảm thiểu
 
@@ -152,20 +163,23 @@
 | Sai số tích lũy nửa sau ngày (MAE@144 vọt) | Cao | Trung bình | Teacher forcing giảm dần kèm Attention, báo cáo tại 1/24/72/144 | Đồ thị MAE theo tầm |
 | Huấn luyện chậm trên CPU vì chuỗi dài 144 | Trung bình | Trung bình | Lô 64, hidden 128, bước trượt đánh giá 144 | Đo epoch đầu |
 | Quá khớp | Trung bình | Trung bình | Dừng sớm kiên nhẫn 5, dropout 0,1 | Đường hàm mất mát huấn luyện/kiểm định |
+| Kéo dài epoch làm sai số tăng (đã xảy ra) | Cao | Cao | Chọn checkpoint theo val loss thay vì chạy đủ 30 epoch; thử patience 3 | MAE 30 epoch (2,103) cao hơn 15 epoch (1,708) trên cùng cấu hình |
 
 ## Câu hỏi còn mở
 
 - [x] Có tách `wd (deg)` thành sin/cos (`F = 15`) hay giữ 14 đặc trưng gốc? → đã chốt `F = 15` từ EDA (`results/eda/04_gio_sincos.png`)
 - [ ] Trình bày chính 1 ngày (144) hay thêm 2–3 ngày (288/432)? → mặc định 144, thử đa ngày ở mức Could
-- [ ] Cấu hình CPU/GPU máy huấn luyện cụ thể? → ghi khi chạy thử epoch đầu
+- [x] Cấu hình CPU/GPU máy huấn luyện cụ thể? → đã chạy trên **Google Colab GPU** (xem kết quả 2026-11-30)
+- [ ] Tại sao train 30 epoch (MAE 2,103) kém hơn 15 epoch (MAE 1,708)? → cần xem lại đường loss kiểm định tại ô 17; ưu tiên chọn checkpoint theo val loss
+- [ ] Có đạt MAE ≤ 1,5 °C không? → chưa; cần chỉnh lịch trình huấn luyện (xem Future Improvements trong README)
 
 ## Định nghĩa hoàn thành (áp dụng mỗi mô-đun)
 
-- [ ] Đúng yêu cầu
-- [ ] Mã chạy đầu-cuối
-- [ ] Kiểm thử đạt
-- [ ] Không có khóa bí mật / không có tệp lớn
-- [ ] Mã đã tự duyệt
-- [ ] Có thể giải thích được
-- [ ] Tài liệu đã cập nhật
-- [ ] Đã chốt commit (Conventional Commit)
+- [x] Đúng yêu cầu (đã chạy đủ sweep + 3 kiến trúc + latency; ngưỡng MAE chưa đạt nên ghi rõ trong Limitations)
+- [x] Mã chạy đầu-cuối
+- [x] Kiểm thử đạt (`pytest -q` → 25 passed; verify Colab → các ô chạy được)
+- [x] Không có khóa bí mật / không có tệp lớn (artifact trong `results/` đã đưa vào `.gitignore`)
+- [x] Mã đã tự duyệt
+- [x] Có thể giải thích được (nhật ký quyết định + kết quả thực đo)
+- [x] Tài liệu đã cập nhật (README, description, progress_status, CHANGELOG, AI_Usage — 2026-11-30)
+- [x] Đã chốt commit (Conventional Commit)

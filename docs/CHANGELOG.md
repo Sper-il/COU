@@ -2,6 +2,31 @@
 
 Mọi thay đổi đáng chú ý của dự án được ghi tại đây (mới nhất ở trên).
 
+## [2026-11-30] — Giai đoạn Training/Eval hoàn tất trên Colab GPU
+
+### Thêm
+
+- `notebooks/colab_train.ipynb` (22 ô): sweep 4 nhóm × 4 giá trị, train chính 30 epoch, so sánh 3 kiến trúc, đo latency, tổng kết, lưu Drive. Sinh từ `notebooks/_nbcells/` qua `build_colab_notebook.py`.
+- `notebooks/colab_train_resume.ipynb` (22 ô): chạy tiếp từ ô 15, ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep; ô 21 tự nạp `final_metrics` / `COMPARE_DF` / `latency_df` từ file nếu thiếu biến. Sinh từ `notebooks/_nbcells_resume/` qua `build_resume_notebook.py`.
+- Công cụ kiểm tra: `notebooks/_lint_nb.py` (tĩnh), `notebooks/_verify_nb.py` + `_verify_resume_nb.py` (chạy thử tập con), `_sync_cell_numbers.py`.
+- Kết quả thật từ Colab GPU: `results/sweep_results.csv`, `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`.
+
+### Sửa
+
+- **Lỗi `TypeError: 'numpy.float64' object cannot be interpreted as an integer`**: giá trị `num_layers` đọc từ pandas ra `np.float64` truyền vào `nn.LSTM`. Ép kiểu ở `make_kwargs` (`INT_CAST_KEYS`/`FLOAT_CAST_KEYS`), ở `GROUP_CAST` (ô phân tích) và tự ép trong ô 16 qua `cast_model_kwargs()` để chạy được dù ô 13 đã chạy bản cũ trên Colab.
+- Ô tải dữ liệu dùng 3 nguồn dự phòng (archive.org trả 503) — xem nhật ký quyết định trong `progress_status.md`.
+- `num_workers = 0` trong `load_data()` để tránh treo DataLoader trên Colab (`/dev/shm`).
+- Thêm `_find_repo_root()` vào các ô dùng `sys.path` để `import src.*` chạy được từ `/content` trên Colab.
+- `.gitignore`: bỏ qua artifact sinh ra (`results/final_metrics.json`, `final_model.pt`, `compare_architectures.csv`, `latency.csv`, log verify). Giữ `results/sweep_results.csv` vì notebook resume cần nó.
+
+### Kết quả chạy (Colab GPU, 2026-11-30)
+
+- Sweep 16 cấu hình × 15 epoch: cấu hình đơn tốt nhất `teacher_forcing_0.5` (val MAE **1,9064 °C**). Cấu hình ghép tối ưu: `lr=1e-3`, `num_layers=2`, `dropout=0.1`, `teacher_forcing=0.5`.
+- Train chính 30 epoch (tập kiểm thử 2016): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@24 **1,5997 °C**, MAE@144 **2,4739 °C** — vượt persistence 2,8150 °C và seasonal-naive 2,4747 °C nhưng **chưa đạt ngưỡng đề** (MAE ≤ 1,5 °C).
+- So sánh 3 kiến trúc (15 epoch): `lstm_s2s` MAE 1,7077 °C (best), `lstm_attention` 1,7391 °C, `mini_transformer` 1,7379 °C.
+- Latency: LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — đều ≤ 100 ms.
+- `pytest -q` → **25 passed**; notebook verify chạy được tới ô so sánh kiến trúc (bỏ qua latency do CPU chậm).
+
 ## [Chưa phát hành] — giai đoạn Model (2026-11-23)
 
 ### Thêm
