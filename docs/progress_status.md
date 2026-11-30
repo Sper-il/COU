@@ -44,7 +44,7 @@
 
 ## Mô-đun đã xong: Huấn luyện trên GPU (notebook Colab, chốt 2026-11-30)
 
-- **Mô tả** — `notebooks/colab_train.ipynb` (22 ô, sinh từ `notebooks/_nbcells/` bằng `notebooks/build_colab_notebook.py`): cài thư viện, kiểm tra CUDA, clone repo, tải dữ liệu (3 nguồn dự phòng), kiểm tra tập, đường cơ sở, hàm huấn luyện, đánh giá, **sweep 16 cấu hình × 15 epoch** (4 nhóm siêu tham số × 4 giá trị), **huấn luyện 30 epoch** với cấu hình tối ưu, so sánh 3 kiến trúc, đo độ trễ, tổng kết, lưu Google Drive
+- **Mô tả** — `notebooks/colab_train.ipynb` (22 ô): cài thư viện, kiểm tra CUDA, clone repo, tải dữ liệu (3 nguồn dự phòng), kiểm tra tập, đường cơ sở, hàm huấn luyện, đánh giá, **sweep 16 cấu hình × 15 epoch** (4 nhóm siêu tham số × 4 giá trị), **huấn luyện 30 epoch** với cấu hình tối ưu, so sánh 3 kiến trúc, đo độ trễ, tổng kết, lưu Google Drive. Nguồn các ô nằm trong `notebooks/_nbcells/`.
 - **Notebook tiếp nối** — `notebooks/colab_train_resume.ipynb` (22 ô, sinh từ `notebooks/_nbcells_resume/`): dùng khi đã chạy xong ô 14 của notebook chính; ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep, ô 21 tự nạp kết quả từ file nếu thiếu biến. Không phải chạy lại sweep (~1 giờ GPU).
 - **Mục tiêu** — Tìm cấu hình tốt nhất trên tập kiểm định 2015, rồi đánh giá một lần trên tập kiểm thử 2016 và đối chiếu các ngưỡng nghiệm thu trong `docs/define.md`
 - **Quy trình** — `Quan sát sweep → ghép cấu hình tối ưu → train 30 epoch → đánh giá 2016 → so sánh + độ trễ → báo cáo`
@@ -58,6 +58,11 @@
 - **Train chính 30 epoch** (`results/final_metrics.json`): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@1/@24/@72/@144 = 0,238/1,600/2,653/2,474 °C; persistence 2,8150 °C, seasonal-naive 2,4747 °C.
 - **So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch): `lstm_s2s` MAE 1,7077 °C (tốt nhất toàn tầm), `lstm_attention` 1,7391 °C (tốt nhất @144 = 2,0427), `mini_transformer` 1,7379 °C (tốt nhất @24 = 0,9775).
 - **Độ trễ** (`results/latency.csv`): LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — đều nằm trong ngưỡng ≤ 100 ms/mẫu.
+
+## Mô-đun đã xong: Giám sát kết quả (2026-11-30)
+
+- **Mô tả** — `notebooks/2026-11-30_monitoring.py` đọc 4 nguồn số liệu có sẵn trong `results/` (sweep, lần chạy chính, so sánh kiến trúc, độ trễ) và vẽ 5 hình PNG vào `results/monitoring/`, kèm bảng `monitoring.csv`. Không train lại, không gõ tay số liệu.
+- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ✅ / Chốt ✅
 
 ## Mô-đun đã xong: Huấn luyện `src/training` (2026-11-30)
 
@@ -108,7 +113,7 @@
   - [x] Viết `configs/data_config.yaml`, `model_config.yaml`, `train_config.yaml` (tầm 144)
   - [x] Sổ tay phân tích: phân phối, NaN, tách gió sin/cos, chốt tầm 144
 - **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ⏳ / Chốt ⏳
-- **Lần chạy gần nhất** — 2026-11-08: chuẩn hoá tiếng Việt có dấu + lược bỏ câu nhận xét chủ quan trong `notebooks/2026-11-03_eda.py` và `src/evaluation/visualize_eda_html.py` (tiêu đề đồ thị và chú thích hình chỉ mô tả nội dung); chạy lại EDA → `results/eda/eda_report.html` (~615 KB, offline 100%, 6 ảnh base64, số khớp JSON)
+- **Lần chạy gần nhất** — 2026-11-08: chuẩn hoá tiếng Việt có dấu + lược bỏ câu nhận xét chủ quan trong `src/evaluation/visualize_eda_html.py` (tiêu đề đồ thị và chú thích hình chỉ mô tả nội dung); chạy lại EDA → `results/eda/eda_report.html` (~615 KB, offline 100%, 6 ảnh base64, số khớp JSON)
 - **Báo cáo visualize** — `results/eda/eda_report.html` (mở bằng double-click): mục 1 bài toán và mục tiêu EDA, mục 2 tổng quan dữ liệu, mục 3 biến mục tiêu, mục 4 tương quan, mục 5 bảng persistence kèm mục tiêu Seq2Seq, mục 6 cả 6 hình EDA kèm chú thích, mục 7 hạn chế và bước tiếp theo. Script render: `src/evaluation/visualize_eda_html.py`
 - **Docs đã bổ sung** — `README.md` (10 mục), `docs/architecture.md`, `docs/data-flow.md`, `docs/api.md`, `docs/data.md`, `docs/AI_Usage.md` (7 mục), `docs/CHANGELOG.md`. Bộ docs cũ giữ nguyên: `description.md`, `define.md`, `design.md`
 - **Kết quả EDA chốt**:
@@ -126,7 +131,7 @@
 | # | Mô-đun | Ngày | Trạng thái | Commit | Ghi chú |
 |---|--------|------|------------|--------|---------|
 | 0 | Định nghĩa và thiết kế | 2026-11-03 | ✅ | — | Xong `docs/description.md`, `docs/define.md`, `docs/design.md` kèm tệp này, khớp đủ 9 dòng đề |
-| 1 | Dựng khung và EDA | 2026-11-03 | ✅ | — | `notebooks/2026-11-03_eda.py` → 6 PNG + `eda_summary.json`; chốt F=15, persistence 2,806 °C |
+| 1 | Dựng khung và EDA | 2026-11-03 | ✅ | — | 6 PNG + `eda_summary.json`; chốt F=15, persistence 2,806 °C |
 | 2 | Visualize EDA HTML + bổ sung docs | 2026-11-03 | ✅ | — | `src/evaluation/visualize_eda_html.py` → `results/eda/eda_report.html` (~638 KB, offline); thêm README 10 mục, architecture, data-flow, api, data, AI_Usage, CHANGELOG |
 | 3 | Dữ liệu `src/data` | 2026-11-09 | ✅ | — | `transforms/split/dataset/__main__` + `tests/unit/test_dataset.py` (4 passed); train 26.192 mẫu, val 364, test 359; `scaler.pkl` + `splits.npz` (kiểm tra lại) |
 | 4 | Mô hình `src/models` | 2026-11-23 | ✅ | — | `architecture.py` (LSTMS2S / Attention Bahdanau / MiniTransformer) + `loss.py` + `smoke_test.py`; `tests/unit/test_models.py` (13 passed); `pytest -q` 25 passed; sửa lỗi teacher forcing off-by-one, tối ưu Attention (108,9 → 90,5 ms), thống nhất dạng đầu ra 3 kiến trúc |

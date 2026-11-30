@@ -35,7 +35,7 @@ Tầng dữ liệu biến CSV thô thành các cửa sổ ngày-tới-ngày đã
 | Mô hình | `src/models/` (`architecture.py`, `loss.py`) | 3 kiến trúc: LSTM S2S cơ sở (`hidden = 128`, 2 lớp), kèm Attention Bahdanau, Transformer mini (`d_model = 64`, 4 đầu, 2 lớp); loss MSE | Chưa code |
 | Huấn luyện | `src/training/` (`trainer.py`, `scheduler.py`) | Vòng train/val, teacher forcing giảm dần, early stopping, checkpoint tốt nhất theo loss kiểm định | Chưa code |
 | Đánh giá | `src/evaluation/` (`metrics.py`, `visualize.py`, `visualize_html.py`, `visualize_eda_html.py`) | Inverse-transform 144 giá trị về °C, MAE/RMSE toàn tầm và tại 1/24/72/144, persistence, dựng `report.html` offline | Đã có `visualize_eda_html.py` ✅ |
-| EDA | `notebooks/2026-11-03_eda.py` + `results/eda/` | Script EDA tái lập được (thay notebook để dễ chạy lại), 6 hình PNG + `eda_summary.json` + `eda_report.html` | ✅ Xong |
+| EDA | `results/eda/` (script sinh đã gọn bỏ) | 6 hình PNG + `eda_summary.json` + `eda_report.html` | ✅ Xong |
 | Demo | `src/demo.py` | Nạp checkpoint tốt nhất, dự báo 1 ngày mẫu 144 bước | Chưa code (mức Could) |
 
 ## 3. Quyết định kiến trúc chính

@@ -1,0 +1,16 @@
+hạng_mục,tên,chỉ_số,giá_trị,đơn_vị
+sweep tốt nhất,teacher_forcing_0.5,val MAE,1.9064,°C
+sweep tốt nhất,lr_0.001,val MAE,1.9173,°C
+sweep tốt nhất,num_layers_2,val MAE,1.9375,°C
+sweep tốt nhất,dropout_0.1,val MAE,1.9384,°C
+sweep tốt nhất,dropout_0.2,val MAE,1.9401,°C
+train chính 30 epoch,toi_uu_gop,MAE toàn tầm,2.1032,°C
+train chính 30 epoch,toi_uu_gop,RMSE toàn tầm,2.8016,°C
+train chính 30 epoch,toi_uu_gop,MAE@24,1.5997,°C
+train chính 30 epoch,toi_uu_gop,MAE@144,2.4739,°C
+so sánh kiến trúc,lstm_s2s,MAE toàn tầm,1.7077,°C
+so sánh kiến trúc,lstm_attention,MAE toàn tầm,1.7391,°C
+so sánh kiến trúc,mini_transformer,MAE toàn tầm,1.7379,°C
+độ trễ,lstm_s2s,latency,63.83,ms
+độ trễ,lstm_attention,latency,97.55,ms
+độ trễ,mini_transformer,latency,1.1,ms

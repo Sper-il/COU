@@ -12,8 +12,9 @@
 | Documentation | Cursor + Claude | 2026-11-03 | Nháp `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md`, báo cáo EDA HTML |
 | Debugging | Cursor + Claude | 2026-11-03 | Sửa lỗi encoding `cp932` khi in tiếng Việt trên Windows (ép `stdout` UTF-8 + `PYTHONIOENCODING`) |
 | Review | Cursor + Claude | 2026-11-03 | Tự review script EDA và HTML theo checklist offline (base64, không CDN, số khớp JSON) |
-| Code generation | Cursor + Claude | 2026-11-29 | Viết notebook Colab `colab_train.ipynb` (22 ô) + bộ sinh `_nbcells/`, `build_colab_notebook.py` |
+| Code generation | Cursor + Claude | 2026-11-29 | Viết notebook Colab `colab_train.ipynb` (22 ô) + nguồn các ô trong `_nbcells/` |
 | Debugging | Cursor + Claude | 2026-11-29→30 | Sửa lỗi `TypeError: numpy.float64` trong `make_kwargs`/ô 16, lỗi 503 nguồn tải dữ liệu, treo `num_workers`, `sys.path` trên `/content`; tách `colab_train_resume.ipynb` |
+| Visualization | Cursor + Claude | 2026-11-30 | Viết `notebooks/2026-11-30_monitoring.py`, xuất 5 hình giám sát từ kết quả có sẵn |
 | Documentation | Cursor + Claude | 2026-11-30 | Cập nhật README/progress_status/CHANGELOG/AI_Usage với kết quả thật từ Colab GPU |
 
 ## 2. Plain Purposes
@@ -25,7 +26,8 @@
 - **Documentation** — nháp README 10 mục và bộ docs kỹ thuật từ `docs/define.md` + kết quả EDA thật.
 - **Debugging** — chẩn đoán `UnicodeEncodeError: 'cp932'` khi chạy script có tiếng Việt trên PowerShell, đề xuất ép UTF-8.
 - **Review** — kiểm tra `eda_report.html` offline thật sự (tách base64 rồi quét link ngoài), kiểm tra số trong HTML khớp `eda_summary.json`.
-- **Code generation** — sinh notebook Colab huấn luyện từ các file ô trong `_nbcells/`, kèm công cụ lint tĩnh và verify chạy thử trên tập con trước khi đẩy lên GPU.
+- **Code generation** — sinh notebook Colab huấn luyện từ các file ô trong `_nbcells/`, kèm công cụ lint tĩnh và verify chạy thử trên tập con (đã gọn bỏ sau khi chạy xong).
+- **Visualization** — viết script vẽ 5 hình giám sát từ 4 file kết quả có sẵn, không train lại.
 - **Debugging** — chẩn đoán `TypeError: 'numpy.float64' object cannot be interpreted as an integer` do `num_layers` đọc từ pandas; sửa bằng ép kiểu ở `make_kwargs` + tự ép trong ô 16 (không bắt người dùng chạy lại ô 13 đã chạy trên Colab).
 - **Debugging** — tách `colab_train_resume.ipynb` để nạp `results/sweep_results.csv` thay vì train lại sweep 16 cấu hình (~1 giờ GPU); làm ô 21 tự nạp kết quả từ file khi thiếu biến.
 - **Documentation** — cập nhật docs với số liệu thật từ Colab GPU (MAE 2,103 °C ở 30 epoch; 3 kiến trúc; latency).
@@ -42,7 +44,7 @@
 
 | File | Nội dung | Prompt đã dùng (tóm tắt) |
 |------|----------|--------------------------|
-| `notebooks/2026-11-03_eda.py` | Script EDA: đọc CSV Jena, thống kê, 6 hình PNG, `eda_summary.json` | "Chạy EDA sâu trên CSV Jena: mã thiếu -9999, tương quan với T, baseline persistence 2016, 6 hình matplotlib" |
+| `results/eda/*` (script sinh đã gọn bỏ) | Script EDA: đọc CSV Jena, thống kê, 6 hình PNG, `eda_summary.json` | "Chạy EDA sâu trên CSV Jena: mã thiếu -9999, tương quan với T, baseline persistence 2016, 6 hình matplotlib" |
 | `src/data/transforms.py`, `split.py`, `dataset.py`, `__main__.py` | Pipeline dữ liệu Jena 144→144, `F = 15`, scaler chỉ fit trên train, splits tái lập | "Làm bước 3 module Dữ liệu: transforms, split theo năm, dataset, DataLoader, scaler.pkl, splits.npz" |
 | `tests/unit/test_dataset.py` | 4 kiểm thử: shape lô, chống rò rỉ scaler, không chồng lấn thời gian, gió đơn vị | "Viết kiểm thử đơn vị cho module Data theo checklist chống leakage" |
 | `src/evaluation/visualize_eda_html.py` | Render `eda_report.html` offline từ JSON + PNG (base64, CSS nội tuyến) | "Viết script render report.html EDA offline theo chuẩn visualization.md, số render từ JSON không gõ tay" |
@@ -55,24 +57,25 @@
 | `README.md`, `docs/architecture.md`, `data-flow.md`, `api.md`, `data.md` | Bộ docs bổ sung theo khung skill | "Bổ sung docs còn thiếu theo templates, số liệu từ eda_summary.json" |
 | `notebooks/colab_train.ipynb`, `notebooks/_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
 | `notebooks/colab_train_resume.ipynb`, `notebooks/_nbcells_resume/` | Notebook chạy tiếp từ ô 15, nạp sweep từ CSV | "Tôi đã chạy cell 14 rồi, làm 1 file notebook riêng để chạy từ cell 15 xuống, đừng chạy lại sweep" |
-| `notebooks/build_colab_notebook.py`, `_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
+| `notebooks/colab_train.ipynb`, `notebooks/_nbcells/` | Notebook Colab 22 ô: sweep 16 cấu hình, train 30 epoch, so sánh, latency, Drive | "Làm file notebook để chạy trên Colab GPU: sweep 4 siêu tham số × 4 giá trị, train 15 epoch để tìm cấu hình tốt nhất rồi train 30 epoch, kèm code quan sát quá trình train" |
 | `results/*.csv`, `results/final_metrics.json` | Kết quả thật từ Colab GPU (đã chạy) | Do người dùng chạy notebook trên Colab GPU, AI chỉ đọc số để cập nhật docs |
+| `notebooks/2026-11-30_monitoring.py`, `results/monitoring/*.png` | 5 hình giám sát + monitoring.csv từ kết quả có sẵn | "Làm đánh giá monitoring đi xuất ra hình giúp tôi luôn" |
 
 ## 5. Prompt Purpose (cho mỗi artifact)
 
-- **`notebooks/2026-11-03_eda.py`** — yêu cầu AI viết script EDA tái lập được (thay notebook) với đầy đủ thống kê NaN/`-9999`/tương quan/persistence/cửa sổ 144→144.
+- **`results/eda/*`** (script sinh đã gọn bỏ) — yêu cầu AI viết script EDA tái lập được với đầy đủ thống kê NaN/`-9999`/tương quan/persistence/cửa sổ 144→144.
 - **`src/evaluation/visualize_eda_html.py`** — yêu cầu AI render HTML 1 file offline, nhúng ảnh base64, bảng persistence có cột mục tiêu, mục hạn chế và bước tiếp theo.
 - **Bộ docs** — yêu cầu AI viết docs kỹ thuật bám số thật trong `eda_summary.json`, giữ thuật ngữ tiếng Anh gốc (DataLoader, StandardScaler, teacher forcing, checkpoint).
 
 ## 6. Student Modifications
 
-- **`notebooks/2026-11-03_eda.py`** — thêm ép `stdout` UTF-8 sau khi AI đề xuất bản đầu bị lỗi `cp932` trên Windows; giữ logic EDA của AI vì số đã đối chiếu đúng.
+- **`results/eda/*`** — trong quá trình phát triển, thêm ép `stdout` UTF-8 để tránh lỗi `cp932` trên Windows; số đã đối chiếu đúng với CSV gốc.
 - **`src/evaluation/visualize_eda_html.py`** — giữ nguyên logic render của AI sau khi kiểm tra offline đạt (không link ngoài ngoài từ "CDN" trong câu chữ).
 - **Docs** — người bổ sung số persistence (2,806 °C) và quyết định `F = 15` từ EDA vào `progress_status.md`, AI chỉ nháp văn bản.
 
 ## 7. Validation Method
 
-- [x] Chạy code end-to-end trên môi trường sạch (`python notebooks/2026-11-03_eda.py`, `python -m src.evaluation.visualize_eda_html`).
+- [x] Chạy code end-to-end trên môi trường sạch (`python -m src.evaluation.visualize_eda_html`, notebook Colab trên GPU).
 - [x] So sánh output với truy vấn độc lập (shape 420.551, NaN = 0, MAE persistence ≈ 2,806 °C).
 - [x] Kiểm tra HTML offline: tách base64 rồi quét link ngoài → không có link ngoài; 6 ảnh base64 đầy đủ; số khớp `eda_summary.json`.
 - [x] Sanity-check metric theo Definition of Done (MAE persistence > mục tiêu 1,5 °C — đúng kỳ vọng đường cơ sở ngây thơ).

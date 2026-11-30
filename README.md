@@ -55,10 +55,10 @@ e:/COU/
 ├── models/{checkpoints,trained,configs}
 ├── configs/{data_config.yaml,model_config.yaml,train_config.yaml}
 ├── notebooks/
-│   ├── 2026-11-03_eda.py              # script EDA (chạy thay notebook để tái lập)
 │   ├── colab_train.ipynb              # notebook Colab đầy đủ 22 ô (gồm sweep 16 cấu hình)
 │   ├── colab_train_resume.ipynb       # notebook Colab chạy TIẾP từ ô 15, nạp sweep từ CSV
-│   ├── _nbcells/ , _nbcells_resume/   # nguồn sinh notebook (build_*_notebook.py)
+│   ├── 2026-11-30_monitoring.py       # vẽ 5 hình giám sát từ kết quả trong results/
+│   ├── _nbcells/ , _nbcells_resume/   # nguồn các ô của 2 notebook Colab
 ├── tests/{unit,integration}
 ├── docs/{description.md,define.md,design.md,architecture.md,data-flow.md,api.md,
 │         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md}
@@ -83,19 +83,20 @@ pip install -r requirements.txt
 # 3. Dữ liệu: file CSV nằm sẵn tại
 # data/raw/jena_climate_2009_2016.csv/jena_climate_2009_2016.csv (~43 MB)
 
-# 4. Chạy EDA (sinh 6 hình + eda_summary.json)
-python notebooks/2026-11-03_eda.py
-
-# 5. Sinh báo cáo EDA HTML offline (638 KB, double-click là xem)
+# 4. Sinh báo cáo EDA HTML offline (638 KB, double-click là xem; số lấy từ eda_summary.json)
 python -m src.evaluation.visualize_eda_html
 # → results/eda/eda_report.html
 
-# 6. Kiểm thử nhanh module mô hình trên dữ liệu Jena thật (1 lệnh, vài phút)
+# 5. Kiểm thử nhanh module mô hình trên dữ liệu Jena thật (1 lệnh, vài phút)
 python -m src.models.smoke_test
 # → in shape, MAE (°C gốc) so với persistence/seasonal-naive, loss, độ trễ suy luận
 
-# 7. Test (khi có tests ở giai đoạn Data)
+# 6. Test (khi có tests ở giai đoạn Data)
 pytest -q
+
+# 7. Vẽ biểu đồ giám sát từ kết quả có sẵn (5 hình PNG + monitoring.csv)
+python notebooks/2026-11-30_monitoring.py
+# → results/monitoring/*.png
 
 # 8. Huấn luyện trên Google Colab GPU (khuyến nghị — CPU quá chậm ở tầm 144)
 #    Upload notebooks/colab_train.ipynb lên Colab, đổi Runtime → GPU, chạy từ ô 1.
@@ -190,6 +191,8 @@ Báo cáo EDA: `results/eda/eda_report.html` + `results/eda/eda_summary.json` (n
 | Suy luận 1 mẫu/ngày (CPU) | ≤ 100 ms | — | 63,83 ms (LSTM) | 1,10 ms (Transformer) |
 
 Kết quả đã lưu: `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`, `results/sweep_results.csv`.
+
+**Biểu đồ giám sát (monitoring):** chạy `python notebooks/2026-11-30_monitoring.py` → 5 hình PNG trong `results/monitoring/` (sweep, nhóm siêu tham số, sai số theo tầm, so sánh kiến trúc, độ trễ) kèm `results/monitoring/monitoring.csv`. Sinh trực tiếp từ các file kết quả, không train lại.
 
 ## 9. Limitations
 

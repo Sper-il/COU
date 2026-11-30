@@ -106,15 +106,14 @@ build_report(run_dir: str) -> str
 
 ## 6. Notebook huấn luyện trên Google Colab
 
-> Tệp: `notebooks/colab_train.ipynb` (sinh bằng `python notebooks/build_colab_notebook.py`).
+> Tệp: `notebooks/colab_train.ipynb` (có sẵn, không cần sinh lại).
 > Dùng để huấn luyện trên GPU khi máy cá nhân chỉ có CPU.
 
 ```text
 notebooks/
 ├── colab_train.ipynb        # notebook Colab: sweep 15 epoch → train 30 epoch → đánh giá
 ├── colab_train_resume.ipynb # notebook chạy tiếp từ ô 15, nạp sweep từ CSV
-├── build_colab_notebook.py  # script sinh notebook từ các ô trong _nbcells/
-├── build_resume_notebook.py # script sinh notebook resume từ _nbcells_resume/
+├── 2026-11-30_monitoring.py # vẽ biểu đồ giám sát từ results/ → results/monitoring/
 ├── _nbcells/                # nguồn từng ô (md = markdown, py = code) + ORDER.txt
 └── _nbcells_resume/         # nguồn từng ô của notebook resume + ORDER.txt
 ```
@@ -161,11 +160,10 @@ hưởng tới chất lượng.
 Ô phân tích (ô 14) lấy giá trị tốt nhất của **mỗi** nhóm rồi **ghép** thành
 cấu hình tối ưu để huấn luyện 30 epoch.
 
-### Sinh lại notebook khi sửa nguồn ô
+### Vẽ biểu đồ giám sát
 
 ```bash
-python notebooks/build_colab_notebook.py    # sinh lại colab_train.ipynb từ _nbcells/
-python notebooks/build_resume_notebook.py   # sinh lại colab_train_resume.ipynb từ _nbcells_resume/
+python notebooks/2026-11-30_monitoring.py   # từ kết quả trong results/ → results/monitoring/
 ```
 
 Quy tắc khi chọn cấu hình: **chỉ chọn trên tập kiểm định 2015**, tập kiểm thử 2016

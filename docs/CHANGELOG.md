@@ -6,9 +6,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây (mới 
 
 ### Thêm
 
-- `notebooks/colab_train.ipynb` (22 ô): sweep 4 nhóm × 4 giá trị, train chính 30 epoch, so sánh 3 kiến trúc, đo latency, tổng kết, lưu Drive. Sinh từ `notebooks/_nbcells/` qua `build_colab_notebook.py`.
-- `notebooks/colab_train_resume.ipynb` (22 ô): chạy tiếp từ ô 15, ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep; ô 21 tự nạp `final_metrics` / `COMPARE_DF` / `latency_df` từ file nếu thiếu biến. Sinh từ `notebooks/_nbcells_resume/` qua `build_resume_notebook.py`.
-- Công cụ kiểm tra (đã dùng trong quá trình phát triển, sau đó gọn bỏ): `_lint_nb.py` (tĩnh), `_verify_nb.py` + `_verify_resume_nb.py` (chạy thử tập con), `_sync_cell_numbers.py`.
+- `notebooks/colab_train.ipynb` (22 ô): sweep 4 nhóm × 4 giá trị, train chính 30 epoch, so sánh 3 kiến trúc, đo latency, tổng kết, lưu Drive. Nguồn các ô nằm trong `notebooks/_nbcells/`.
+- `notebooks/colab_train_resume.ipynb` (22 ô): chạy tiếp từ ô 15, ô 14' nạp `results/sweep_results.csv` có sẵn thay vì train lại sweep; ô 21 tự nạp `final_metrics` / `COMPARE_DF` / `latency_df` từ file nếu thiếu biến. Nguồn các ô nằm trong `notebooks/_nbcells_resume/`.
+- `notebooks/2026-11-30_monitoring.py` + `results/monitoring/` (5 PNG + `monitoring.csv`): biểu đồ giám sát sinh từ kết quả đã lưu, không train lại.
+- Gọn bỏ script phát triển: `build_colab_notebook.py`, `build_resume_notebook.py`, `_lint_nb.py`, `_verify_nb.py`, `_verify_resume_nb.py`, `_sync_cell_numbers.py`, `2026-11-03_eda.py` (kết quả EDA đã có sẵn trong `results/eda/`).
 - Kết quả thật từ Colab GPU: `results/sweep_results.csv`, `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`.
 
 ### Sửa
@@ -68,7 +69,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi tại đây (mới 
 
 ### Thêm
 
-- Script EDA `notebooks/2026-11-03_eda.py`: thống kê 420.551 dòng Jena, 6 hình PNG, `results/eda/eda_summary.json`.
+- Script EDA (đã gọn bỏ sau khi chạy): thống kê 420.551 dòng Jena, 6 hình PNG, `results/eda/eda_summary.json` vẫn lưu trong repo.
 - Báo cáo EDA offline `results/eda/eda_report.html` (~638 KB, CSS nội tuyến, ảnh base64, không CDN), render bằng `src/evaluation/visualize_eda_html.py`.
 - Khung dự án: `requirements.txt`, `.gitignore`, `configs/{data_config.yaml,model_config.yaml,train_config.yaml}`, thư mục `src/{data,models,training,evaluation}`, `data/{processed,splits}`, `models/{checkpoints,trained}`, `results/{eda,runs}`.
 - Bộ docs: `README.md`, `docs/architecture.md`, `docs/data-flow.md`, `docs/api.md`, `docs/data.md`, `docs/AI_Usage.md` (tệp này khởi tạo CHANGELOG).
