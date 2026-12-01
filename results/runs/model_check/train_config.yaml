@@ -1,0 +1,22 @@
+arch: lstm_s2s
+model_name: model_check
+model_config:
+  arch: lstm_s2s
+  arch_kwargs:
+    input_dim: 15
+    hidden_dim: 128
+    num_layers: 2
+    dropout: 0.1
+    pred_len: 144
+  model_name: model_check
+  version: v1
+  input_dim: 15
+  pred_len: 144
+  data_config: configs/data_config.yaml
+n_parameters: 471825
+checkpoint_mb: 1.8
+epochs_run: 1
+best_epoch: 1
+best_val_loss: 0.1665936087568601
+device: cpu
+total_minutes: 6.14

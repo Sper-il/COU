@@ -1,0 +1,13 @@
+[2026-11-23 15:11:18] ==============================================================================
+[2026-11-23 15:11:18] Bắt đầu huấn luyện: lstm_s2s (model_check)
+[2026-11-23 15:11:18] Thiết bị: cpu | hạt giống: 42
+[2026-11-23 15:11:18] Số tham số: 471,825 | checkpoint ước tính: 1.80 MB
+[2026-11-23 15:11:18] Tập: train=26192 val=364 test=359
+[2026-11-23 15:11:18] Siêu tham số: {'input_dim': 15, 'hidden_dim': 128, 'num_layers': 2, 'dropout': 0.1, 'pred_len': 144}
+[2026-11-23 15:11:18] Train: epochs=1 batch=64 lr=0.001 clip=1.0 early_stop=5
+[2026-11-23 15:11:18] Teacher forcing: 0.5 x 0.98/epoch
+[2026-11-23 15:11:18] ==============================================================================
+[2026-11-23 15:17:26] Epoch 001 | train loss 0.11710 mae 0.25611 | val loss 0.16659 mae 0.30913 | tf 0.5000 | lr 1.00e-03 | 367.3s + 1.0s  <-- tốt nhất
+[2026-11-23 15:17:26] ==============================================================================
+[2026-11-23 15:17:26] Huấn luyện kết thúc sau 1 epoch, tổng 6.1 phút
+[2026-11-23 15:17:26] Checkpoint tốt nhất: C:\Users\hoait\Downloads\COU\models\checkpoints\model_check.pt (epoch 1, val loss 0.16659)
