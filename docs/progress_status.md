@@ -1,7 +1,7 @@
 # Dự báo thời tiết Seq2Seq Jena — Tình trạng tiến độ
 
 > Nguồn đúng duy nhất cho **đang làm gì, tại sao, và đã làm được gì**.
-> Cập nhật lần cuối: 2026-11-30 (đã chạy xong full sweep + train chính + so sánh 3 kiến trúc trên Colab GPU; cập nhật kết quả vào docs)
+> Cập nhật lần cuối: 2026-12-01 (thêm báo cáo HTML tổng quan toàn bộ project cho buổi thuyết trình)
 
 ## Đối chiếu với đề (khớp từng chữ)
 
@@ -58,6 +58,15 @@
 - **Train chính 30 epoch** (`results/final_metrics.json`): MAE **2,1032 °C**, RMSE **2,8016 °C**, MAE@1/@24/@72/@144 = 0,238/1,600/2,653/2,474 °C; persistence 2,8150 °C, seasonal-naive 2,4747 °C.
 - **So sánh 3 kiến trúc** (`results/compare_architectures.csv`, cùng 15 epoch): `lstm_s2s` MAE 1,7077 °C (tốt nhất toàn tầm), `lstm_attention` 1,7391 °C (tốt nhất @144 = 2,0427), `mini_transformer` 1,7379 °C (tốt nhất @24 = 0,9775).
 - **Độ trễ** (`results/latency.csv`): LSTM 63,83 ms | Attention 97,55 ms | Transformer 1,10 ms — đều nằm trong ngưỡng ≤ 100 ms/mẫu.
+
+## Mô-đun đã xong: Báo cáo tổng quan project (2026-12-01)
+
+- **Mô tả** — `src/evaluation/visualize_project_html.py` dựng `results/report_project.html`: một báo cáo HTML offline duy nhất gộp **toàn bộ** project theo 9 mục — bài toán → cấu trúc project → dữ liệu & xử lý → 3 kiến trúc mô hình → quy trình huấn luyện → đánh giá & kết quả → so sánh 3 kiến trúc + độ trễ → các tối ưu đã làm & bất cập còn lại → kết luận.
+- **Mục tiêu** — Một file duy nhất để mở lên máy chiếu khi thuyết trình, thay vì phải nhảy giữa nhiều file kết quả rời rạc.
+- **Quy trình** — `Đọc 5 file kết quả trong results/ → vẽ 8 biểu đồ riêng → nhúng 11 ảnh có sẵn (EDA + monitoring) → dựng HTML → ghi file`
+- **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ✅ / Chốt ✅
+- **Ghi chú** — Offline 100% (CSS nội tuyến, 19 ảnh nhúng dạng base64, không CDN, không phụ thuộc mạng). Mọi con số đọc từ file kết quả, không gõ tay. Ảnh trung gian sinh ở `results/_project_charts/` (đã .gitignore, tự sinh lại được).
+- **Kèm theo** — `docs/PRESENTATION_15P_2_NGUOI.docx`: kịch bản thuyết trình 15 phút cho 2 người (bản đồ thời gian, lời thoại gợi ý từng slide, 3 phụ lục số liệu + chuẩn bị hỏi đáp).
 
 ## Mô-đun đã xong: Giám sát kết quả (2026-11-30)
 
@@ -135,6 +144,8 @@
 | 2 | Visualize EDA HTML + bổ sung docs | 2026-11-03 | ✅ | — | `src/evaluation/visualize_eda_html.py` → `results/eda/eda_report.html` (~638 KB, offline); thêm README 10 mục, architecture, data-flow, api, data, AI_Usage, CHANGELOG |
 | 3 | Dữ liệu `src/data` | 2026-11-09 | ✅ | — | `transforms/split/dataset/__main__` + `tests/unit/test_dataset.py` (4 passed); train 26.192 mẫu, val 364, test 359; `scaler.pkl` + `splits.npz` (kiểm tra lại) |
 | 4 | Mô hình `src/models` | 2026-11-23 | ✅ | — | `architecture.py` (LSTMS2S / Attention Bahdanau / MiniTransformer) + `loss.py` + `smoke_test.py`; `tests/unit/test_models.py` (13 passed); `pytest -q` 25 passed; sửa lỗi teacher forcing off-by-one, tối ưu Attention (108,9 → 90,5 ms), thống nhất dạng đầu ra 3 kiến trúc |
+| 5 | Huấn luyện + sweep + đánh giá trên Colab GPU | 2026-11-30 | ✅ | — | Sweep 16 cấu hình × 15 epoch, train chính 30 epoch, so sánh 3 kiến trúc, đo độ trễ; kết quả trong `results/*.csv` + `final_metrics.json` + `final_model.pt` |
+| 6 | Báo cáo HTML tổng quan project | 2026-12-01 | ✅ | — | `src/evaluation/visualize_project_html.py` → `results/report_project.html` (~1,6 MB, offline 100%, 9 mục, 19 ảnh nhúng); kèm `docs/PRESENTATION_15P_2_NGUOI.docx` (kịch bản thuyết trình 15p / 2 người) |
 
 ## Nhật ký quyết định
 

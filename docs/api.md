@@ -95,6 +95,14 @@ build_report(run_dir: str) -> str
 #   Chạy: python -m src.evaluation.visualize_eda_html
 #   Đọc: results/eda/eda_summary.json + results/eda/*.png
 #   Ghi: results/eda/eda_report.html (CSS nội tuyến, ảnh base64, không CDN, ~638 KB)
+
+# src/evaluation/visualize_project_html.py ✅ ĐÃ CÀI ĐẶT
+#   Chạy: python -m src.evaluation.visualize_project_html
+#   Đọc: results/eda/eda_summary.json + results/final_metrics.json
+#         + results/compare_architectures.csv + results/latency.csv
+#         + results/sweep_results.csv + results/{eda,monitoring}/*.png
+#   Ghi: results/report_project.html (báo cáo TỔNG QUAN toàn bộ project,
+#         offline 100%, 9 mục, 19 ảnh nhúng ~1,6 MB — dùng để thuyết trình)
 ```
 
 ## 5. Demo — `src/demo.py` (mức Could)

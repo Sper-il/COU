@@ -61,8 +61,10 @@ e:/COU/
 │   ├── _nbcells/ , _nbcells_resume/   # nguồn các ô của 2 notebook Colab
 ├── tests/{unit,integration}
 ├── docs/{description.md,define.md,design.md,architecture.md,data-flow.md,api.md,
-│         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md}
+│         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md,
+│         PRESENTATION_15P_2_NGUOI.docx}   # kịch bản thuyết trình 15p cho 2 người
 ├── results/eda/{eda_report.html,eda_summary.json,*.png}  # báo cáo EDA offline
+├── results/report_project.html   # báo cáo HTML tổng quan TOÀN BỘ project (thuyết trình)
 ├── results/{sweep_results.csv,final_metrics.json,final_model.pt,
 │            compare_architectures.csv,latency.csv}        # kết quả huấn luyện Colab GPU
 ├── results/runs/<thời gian>/{metrics.json,plots/,report.html}
@@ -97,6 +99,10 @@ pytest -q
 # 7. Vẽ biểu đồ giám sát từ kết quả có sẵn (5 hình PNG + monitoring.csv)
 python notebooks/2026-11-30_monitoring.py
 # → results/monitoring/*.png
+
+# 7b. Sinh báo cáo HTML tổng quan TOÀN BỘ project (dùng để thuyết trình)
+python -m src.evaluation.visualize_project_html
+# → results/report_project.html (~1,6 MB, offline 100%, 9 mục + 19 ảnh nhúng)
 
 # 8. Huấn luyện trên Google Colab GPU (khuyến nghị — CPU quá chậm ở tầm 144)
 #    Upload notebooks/colab_train.ipynb lên Colab, đổi Runtime → GPU, chạy từ ô 1.
@@ -193,6 +199,8 @@ Báo cáo EDA: `results/eda/eda_report.html` + `results/eda/eda_summary.json` (n
 Kết quả đã lưu: `results/final_metrics.json`, `results/final_model.pt`, `results/compare_architectures.csv`, `results/latency.csv`, `results/sweep_results.csv`.
 
 **Biểu đồ giám sát (monitoring):** chạy `python notebooks/2026-11-30_monitoring.py` → 5 hình PNG trong `results/monitoring/` (sweep, nhóm siêu tham số, sai số theo tầm, so sánh kiến trúc, độ trễ) kèm `results/monitoring/monitoring.csv`. Sinh trực tiếp từ các file kết quả, không train lại.
+
+**Báo cáo HTML tổng quan toàn bộ project (dùng để thuyết trình):** chạy `python -m src.evaluation.visualize_project_html` → `results/report_project.html` (~1,6 MB, offline 100%, CSS nội tuyến + 19 ảnh base64). Gộp đủ 9 mục: bài toán → cấu trúc project → dữ liệu → mô hình → quy trình huấn luyện → đánh giá & kết quả → so sánh 3 kiến trúc → tối ưu & bất cập → kết luận. Mọi số liệu đọc từ file kết quả trong `results/`, không gõ tay.
 
 ## 9. Limitations
 
