@@ -62,7 +62,7 @@ e:/COU/
 ├── tests/{unit,integration}
 ├── docs/{description.md,define.md,design.md,architecture.md,data-flow.md,api.md,
 │         data.md,progress_status.md,AI_Usage.md,CHANGELOG.md,
-│         PRESENTATION_15P_2_NGUOI.docx}   # kịch bản thuyết trình 15p cho 2 người
+│         KICH_BAN_15P_2_NGUOI.docx}    # kịch bản thuyết trình 15p cho 2 người
 ├── results/eda/{eda_report.html,eda_summary.json,*.png}  # báo cáo EDA offline
 ├── results/report_project.html   # báo cáo HTML tổng quan TOÀN BỘ project (thuyết trình)
 ├── results/{sweep_results.csv,final_metrics.json,final_model.pt,

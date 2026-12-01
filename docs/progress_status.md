@@ -66,7 +66,7 @@
 - **Quy trình** — `Đọc 5 file kết quả trong results/ → vẽ 8 biểu đồ riêng → nhúng 11 ảnh có sẵn (EDA + monitoring) → dựng HTML → ghi file`
 - **Trạng thái** — Mô tả ✅ / Sinh mã ✅ / Duyệt ✅ / Chạy ✅ / Kiểm thử ✅ / Gọn mã ✅ / Chốt ✅
 - **Ghi chú** — Offline 100% (CSS nội tuyến, 19 ảnh nhúng dạng base64, không CDN, không phụ thuộc mạng). Mọi con số đọc từ file kết quả, không gõ tay. Ảnh trung gian sinh ở `results/_project_charts/` (đã .gitignore, tự sinh lại được).
-- **Kèm theo** — `docs/PRESENTATION_15P_2_NGUOI.docx`: kịch bản thuyết trình 15 phút cho 2 người (bản đồ thời gian, lời thoại gợi ý từng slide, 3 phụ lục số liệu + chuẩn bị hỏi đáp).
+- **Kèm theo** — `docs/KICH_BAN_15P_2_NGUOI.docx`: kịch bản thuyết trình 15 phút cho 2 người, viết lại theo phong cách **"đọc thẳng được"** — mỗi phần có 1 khung lời thoại đọc nguyên văn, tối đa 5 con số cần chỉ tay, và bảng Q&A dự đoán. Có 4 phụ lục: (A) bảng số liệu in ra đưa giảng viên, (B) từ vựng + cách nói thay thế, (C) 12 câu hỏi dự đoán kèm câu trả lời 1 câu, (D) checklist 5 phút trước khi lên trình bày. Sinh lại bằng `python tools/build_presentation_docx.py` (số liệu đọc tự động từ `results/*.csv`).
 
 ## Mô-đun đã xong: Giám sát kết quả (2026-11-30)
 
@@ -145,7 +145,7 @@
 | 3 | Dữ liệu `src/data` | 2026-11-09 | ✅ | — | `transforms/split/dataset/__main__` + `tests/unit/test_dataset.py` (4 passed); train 26.192 mẫu, val 364, test 359; `scaler.pkl` + `splits.npz` (kiểm tra lại) |
 | 4 | Mô hình `src/models` | 2026-11-23 | ✅ | — | `architecture.py` (LSTMS2S / Attention Bahdanau / MiniTransformer) + `loss.py` + `smoke_test.py`; `tests/unit/test_models.py` (13 passed); `pytest -q` 25 passed; sửa lỗi teacher forcing off-by-one, tối ưu Attention (108,9 → 90,5 ms), thống nhất dạng đầu ra 3 kiến trúc |
 | 5 | Huấn luyện + sweep + đánh giá trên Colab GPU | 2026-11-30 | ✅ | — | Sweep 16 cấu hình × 15 epoch, train chính 30 epoch, so sánh 3 kiến trúc, đo độ trễ; kết quả trong `results/*.csv` + `final_metrics.json` + `final_model.pt` |
-| 6 | Báo cáo HTML tổng quan project | 2026-12-01 | ✅ | — | `src/evaluation/visualize_project_html.py` → `results/report_project.html` (~1,6 MB, offline 100%, 9 mục, 19 ảnh nhúng); kèm `docs/PRESENTATION_15P_2_NGUOI.docx` (kịch bản thuyết trình 15p / 2 người) |
+| 6 | Báo cáo HTML tổng quan project | 2026-12-01 | ✅ | — | `src/evaluation/visualize_project_html.py` → `results/report_project.html` (~1,6 MB, offline 100%, 9 mục, 19 ảnh nhúng); kèm `docs/KICH_BAN_15P_2_NGUOI.docx` (kịch bản thuyết trình 15p / 2 người, viết lại dạng đọc thẳng + 4 phụ lục) |
 
 ## Nhật ký quyết định
 
