@@ -608,6 +608,8 @@ def build_html(eda: dict, final: dict, compare: pd.DataFrame, latency: pd.DataFr
 </tr>"""
 
     for _, r in compare.iterrows():
+        if r["arch"] == best_row["arch"]:
+            continue  # dòng ★ đã render ở trên
         cmp_html += f"""
 <tr><td>{r['arch']}</td>
   <td class='num'>{fmt(r['mae'], 3)} °C</td>
